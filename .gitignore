@@ -1,0 +1,6 @@
+.vscode
+.venv
+.nvim.lua
+.nvimrc
+**/__pycache__
+**/*.sqlite

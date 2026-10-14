@@ -1,0 +1,10 @@
+<html>
+	<head>
+		{% block head %}
+        <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+        <link rel="stylesheet" href = {{ url_for('static', filename='style.css') }} >
+		<title>{% block title %}{% endblock %} - {{ config['SITE_NAME'] }}</title>
+		{% endblock %}
+	</head>
+	<div id="content">{% block content %}{% endblock %}</div>
+</html>
