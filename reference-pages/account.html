@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="TOOT: a simple quiz app prototype and system planning reference for CS180 Team 8.">
+  <style>:root{--blue:#2557da;--navy:#172c50;--muted:#68788e;--line:#e1e7ef;--paper:#f7f9fc;--light:#edf2ff;--mint:#def2e8;--white:#fff; font-family:"Avenir Next",Avenir,"Segoe UI",sans-serif;color:var(--navy);background:var(--paper);font-synthesis:none}*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}a{color:inherit;text-decoration:none}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.45}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #e3ac31;outline-offset:4px}button{border:0}p{line-height:1.65}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(30px,3.2vw,46px);line-height:1.17;letter-spacing:-1.5px;font-weight:650;margin-bottom:16px}h2{font-size:23px;letter-spacing:-.5px}h3{font-size:17px;margin-bottom:8px}.sidebar{position:fixed;inset:0 auto 0 0;width:242px;background:white;border-right:1px solid var(--line);padding:38px 24px;display:flex;flex-direction:column;z-index:2}.brand{display:flex;align-items:center;gap:11px;font-size:36px;font-weight:750;letter-spacing:-2px}.brand-mark{background:var(--blue);color:white;border-radius:13px;width:43px;height:43px;font-size:36px;text-align:center;line-height:40px}.brand-dot{font-size:8px;color:var(--blue);align-self:flex-start;letter-spacing:0}.brand-caption{font-size:11px;color:var(--muted);margin:12px 0 39px}nav{display:grid;gap:8px}nav a{padding:13px 14px;font-size:14px;font-weight:600;border-radius:7px;display:flex;gap:12px;align-items:center}nav a span{font-size:22px;font-weight:400;line-height:1}nav a:hover{background:var(--paper)}nav a.active{background:var(--light);color:var(--blue)}.sidebar-note{margin-top:auto;padding:24px 8px;font-size:11px;color:var(--muted)}.sidebar-note p{margin:12px 0 0;font-size:13px}.tiny-dot{display:inline-block;width:6px;height:6px;background:#2c8a62;border-radius:50%;margin-right:4px}.profile{display:flex;gap:10px;border-top:1px solid var(--line);padding-top:23px;align-items:center}.avatar{background:#eef1f6;border-radius:50%;width:33px;height:33px;display:grid;place-items:center;font-size:12px}.profile strong{font-size:12px;display:block}.profile small{font-size:10px;color:var(--muted)}.workspace{margin-left:242px}.topbar{height:83px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:0 48px;font-size:12px;background:#ffffff99}.slash{margin:0 12px;color:#a5b2c5}.prototype{padding:6px 11px;border:1px solid #d4deed;border-radius:5px;color:var(--muted);font-size:11px}main{max-width:1300px;padding:47px 48px 55px;margin:auto;min-height:calc(100vh - 144px)}.hero{display:grid;grid-template-columns:1.3fr 1fr;align-items:center;gap:30px;margin-bottom:45px}.hero p{font-size:15px;color:var(--muted);max-width:430px;margin-bottom:23px}.button{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 19px;border-radius:6px;font-size:13px;font-weight:600;line-height:1.3;background:var(--blue);color:white}.button:hover{filter:brightness(.96)}.button.secondary{background:white;border:1px solid #d3dce9;color:var(--navy)}.button.text{background:transparent;color:var(--blue);padding-left:0}.button.danger{background:#fff1f0;color:#a52c2c}.hero-art{height:238px;position:relative;display:flex;align-items:center;justify-content:center;background:#eaf0ff;border-radius:50% 40% 44% 30%;margin:0 8px}.paper-card{width:230px;background:white;border:1px solid #dce4f6;border-radius:9px;transform:rotate(-5deg);padding:22px;box-shadow:10px 14px 0 #d5e0fa}.paper-card small{font-size:10px;color:var(--muted)}.paper-card h3{margin-top:12px;font-size:16px}.sample-answer{font-size:11px;border:1px solid var(--line);padding:9px;border-radius:5px;margin-top:8px}.sample-answer.correct{background:var(--mint);border-color:#b6dcca;color:#216447}.art-note{position:absolute;right:0;bottom:19px;background:var(--navy);color:white;padding:12px 15px;border-radius:7px;font-size:12px;transform:rotate(5deg)}.section-heading{display:flex;justify-content:space-between;align-items:center;gap:20px;margin:0 0 20px}.section-heading h2{margin:0}.subtle{color:var(--muted);font-size:13px}.search{position:relative;max-width:310px;flex:1}.search input{width:100%;padding:11px 15px;background:white;border:1px solid #d8e0eb;border-radius:6px;font-size:13px}.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}.filter{padding:7px 14px;background:transparent;color:var(--muted);border-radius:20px;font-size:12px;border:1px solid transparent}.filter.active{background:var(--navy);color:white}.filter:not(.active):hover{border-color:var(--line)}.quiz-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}.quiz-card{background:white;border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}.card-top{padding:23px 22px 19px;flex:1}.subject-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:10px;background:var(--light);color:var(--blue);font-size:18px;margin-bottom:23px;font-weight:650}.subject-icon.green{background:#e8f4ee;color:#277654}.subject-icon.gold{background:#fcf2dc;color:#8b6718}.card-top h3{line-height:1.35}.card-top p{font-size:12px;color:var(--muted);margin:8px 0 16px;min-height:39px}.tag{background:#f0f3f8;color:#64748a;font-size:10px;padding:4px 7px;border-radius:4px;display:inline-block}.card-bottom{border-top:1px solid var(--line);padding:15px 22px;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted)}.card-bottom a{color:var(--blue);font-weight:600;font-size:12px}.callout{margin-top:28px;display:flex;align-items:center;justify-content:space-between;gap:20px;border:1px dashed #cbd6e7;border-radius:8px;padding:20px 24px}.callout h3{font-size:14px;margin-bottom:5px}.callout p{font-size:12px;color:var(--muted);margin:0}.callout a{white-space:nowrap;font-size:12px;color:var(--blue);font-weight:600}footer{max-width:1300px;margin:auto;padding:19px 48px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}.back{display:inline-block;color:var(--muted);font-size:12px;margin-bottom:26px}.page-intro{max-width:650px;color:var(--muted);font-size:15px}.panel{background:white;border:1px solid var(--line);border-radius:10px;padding:28px;margin-top:22px}.panel p{font-size:14px;color:var(--muted)}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}.detail-layout{display:grid;grid-template-columns:1.6fr 1fr;gap:24px}.notice{background:var(--light);padding:15px 19px;border-radius:6px;color:#40587f;font-size:12px;line-height:1.65;margin:20px 0}.question-summary{padding:19px 0;border-bottom:1px solid var(--line)}.question-summary:last-child{border-bottom:0}.question-summary strong{font-size:14px}.question-summary p{font-size:12px;margin:9px 0 0}.question-summary summary{font-size:12px;color:var(--blue);cursor:pointer;margin-top:12px}.practice{max-width:730px;margin:auto}.progress-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:25px 0 12px}.progress{height:5px;background:#dfe7f6;border-radius:5px;overflow:hidden}.progress span{height:100%;display:block;background:var(--blue)}.answer{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:7px;padding:15px 18px;margin:12px 0;cursor:pointer;font-size:14px}.answer:has(input:checked){background:var(--light);border-color:var(--blue)}input[type=radio]{accent-color:var(--blue)}.question-title{font-size:24px;line-height:1.4;margin:9px 0 24px}.nav-buttons{display:flex;justify-content:space-between;margin-top:25px}.score{font-size:62px;letter-spacing:-3px;margin:10px 0;color:var(--blue)}.form-field{display:block;margin-bottom:20px;font-size:13px;font-weight:600}.form-field input,.form-field textarea,.form-field select,.text-answer{display:block;width:100%;border:1px solid #ccd7e6;border-radius:6px;padding:11px 13px;margin-top:8px;background:white;color:var(--navy);font-size:14px;font-weight:400}.form-field textarea{min-height:75px;resize:vertical}.form-field small{display:block;color:var(--muted);font-weight:400;margin-top:7px}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:20px}.editor{max-width:800px}.question-editor{padding-top:24px;margin-top:24px;border-top:1px solid var(--line)}.question-editor .section-heading h3{margin:0}.error{color:#a52c2c;font-size:13px}.architecture{display:flex;gap:12px;align-items:stretch;margin:25px 0}.architecture div{flex:1;border:1px solid var(--line);padding:20px;border-radius:8px;background:white}.architecture p{font-size:12px;color:var(--muted);margin-bottom:0}.architecture span{align-self:center;color:var(--muted)}.plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.plan-grid .panel{margin:0}.plan-list{padding-left:20px;font-size:13px;line-height:1.9;color:var(--muted)}.plan-list strong{color:var(--navy)}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:12px;text-align:left}th,td{padding:14px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:500}td:first-child{font-weight:600}.room-code{font-size:42px;letter-spacing:7px;font-weight:700;margin:14px 0}.empty{padding:40px;text-align:center;background:white;border:1px solid var(--line);border-radius:8px;grid-column:1/-1}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.skip{position:fixed;top:-100px;background:white;padding:12px;z-index:9}.skip:focus{top:10px}
+@media(min-width:1450px){main{padding-top:65px}.hero{margin-bottom:60px}.hero-art{max-width:390px;width:100%;justify-self:center}}
+@media(max-width:1100px){.sidebar{width:205px;padding:30px 17px}.workspace{margin-left:205px}main{padding:34px 28px}.topbar,footer{padding-left:28px;padding-right:28px}.quiz-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1.2fr 1fr;gap:15px}.hero-art{transform:scale(.88);margin:0 -15px}.detail-layout{grid-template-columns:1fr}}
+@media(max-width:720px){.sidebar{position:static;width:100%;padding:16px 20px;border-right:0;border-bottom:1px solid var(--line)}.brand{font-size:28px}.brand-mark{width:32px;height:32px;line-height:30px;font-size:28px;border-radius:9px}.brand-caption,.sidebar-note,.profile{display:none}nav{display:flex;margin-top:16px;gap:5px}nav a{padding:10px;font-size:12px}nav a span{font-size:17px}.workspace{margin-left:0}.topbar{height:53px;padding:0 20px}main{padding:30px 20px}.hero{grid-template-columns:1fr;gap:5px;margin-bottom:30px}.hero-art{display:none}.hero p{max-width:100%}h1{font-size:35px}.section-heading{align-items:flex-start;flex-direction:column;gap:14px}.search{max-width:none;width:100%}.quiz-grid{grid-template-columns:1fr}.card-top p{min-height:0}.subject-icon{margin-bottom:16px}.callout{align-items:flex-start;flex-direction:column;padding:20px}.panel{padding:21px}.plan-grid,.form-row{grid-template-columns:1fr;gap:0}.plan-grid .panel{margin-bottom:18px}.architecture{flex-direction:column}.architecture span{transform:rotate(90deg)}footer{padding:20px;gap:15px}.question-title{font-size:21px}.room-code{font-size:32px}.question-editor .section-heading{flex-direction:row;align-items:center}}
+main:focus{outline:none}
+@media(max-width:720px){nav{flex-wrap:wrap}nav a{white-space:nowrap}.topbar{gap:12px}.prototype{font-size:10px}}
+.plan-list a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}.plan-list li{padding:3px 0}.plan-grid .panel{min-width:0}.progress-meta{gap:14px;flex-wrap:wrap}
+</style>
+  <title>TOOT · Study together</title>
+</head>
+<body data-page="account" data-multipage="true"><a class="skip" href="#main">Skip to content</a>
+<aside class="sidebar">
+  <a href="#library" class="brand"><span class="brand-mark">t.</span> toot<span class="brand-dot">●</span></a>
+  <p class="brand-caption">Tool of Open Testing</p>
+  <nav aria-label="Main navigation">
+    <a href="#library" data-nav="library"><span aria-hidden="true">▦</span> Quiz library</a>
+    <a href="#my-quizzes" data-nav="my-quizzes"><span aria-hidden="true">▤</span> My quizzes</a>
+    <a href="#create" data-nav="create"><span aria-hidden="true">＋</span> Create a quiz</a>
+    <a href="#join" data-nav="join"><span aria-hidden="true">♧</span> Join a game</a>
+    <a href="#account" data-nav="account"><span aria-hidden="true">○</span> Account</a>
+    <a href="#guide" data-nav="guide"><span aria-hidden="true">◇</span> Screen guide</a>
+  </nav>
+  <div class="sidebar-note"><span class="tiny-dot"></span> A starting point for Team 8<p>Explore the screens.<br>Then build the real thing.</p></div>
+  <div class="profile"><div class="avatar">G</div><div><strong>Sample workspace</strong><small>UI reference only</small></div></div>
+</aside>
+<div class="workspace">
+  <header class="topbar"><span>CS180 <span class="slash">/</span> Team 8</span><span class="prototype">UI reference · sample data</span></header>
+  <main id="main" tabindex="-1"></main>
+  <footer>TOOT / Team 8 <span>Built to study. Kept simple.</span></footer>
+</div>
+<div id="announcement" class="sr-only" role="status" aria-live="polite"></div>
+<script>/* Static group-session screens for the team's UI reference. */
+window.groupScreens = {
+  lobby: () => `
+    <a class="back" href="#library">← Quiz library</a>
+    <h1>Get the group together.</h1>
+    <p class="page-intro">Data structures, decoded · Group session</p>
+    <div class="notice">Sample lobby. Participants and the room link below are illustrative; this screen does not create or join a live room.</div>
+    <div class="detail-layout">
+      <section class="panel" aria-labelledby="invite-heading">
+        <h2 id="invite-heading">Invite your classmates</h2>
+        <p>In the finished app, share a room link or enter a code to join.</p>
+        <div class="room-code" aria-label="Example room code 482916">482916</div>
+        <label class="form-field">Example share link
+          <input readonly value="https://toot.example/join/482916" aria-label="Example share link, not a live room">
+        </label>
+        <div class="actions"><a class="button" href="#host">Preview start session →</a><a class="button secondary" href="#join">Preview joining as a player</a></div>
+      </section>
+      <section class="panel" aria-labelledby="participants-heading">
+        <h2 id="participants-heading">Participants <span class="tag">4 sample players</span></h2>
+        <div class="question-summary"><strong>Alex</strong> <span class="tag">Host</span></div>
+        <div class="question-summary"><strong>Sam</strong> <span class="tag">Ready</span></div>
+        <div class="question-summary"><strong>Jordan</strong> <span class="tag">Ready</span></div>
+        <div class="question-summary"><strong>Taylor</strong> <span class="tag">Ready</span></div>
+      </section>
+    </div>`,
+  host: () => `
+    <a class="back" href="#lobby">← Sample lobby</a>
+    <h1>Keep everyone in sync.</h1>
+    <p class="page-intro">Host view · Data structures, decoded</p>
+    <div class="notice">Sample active session. The timer, response count, scores, and session controls are static UI examples.</div>
+    <div class="detail-layout">
+      <section class="panel" aria-labelledby="host-question">
+        <div class="progress-meta"><span>Question 1 of 8</span><strong>00:24 remaining · sample</strong></div>
+        <div class="progress" aria-hidden="true"><span style="width:12.5%"></span></div>
+        <h2 class="question-title" id="host-question">What is the time complexity of binary search on a sorted array?</h2>
+        <div class="answer">A · O(n)</div><div class="answer">B · O(log n)</div><div class="answer">C · O(n²)</div><div class="answer">D · O(1)</div>
+        <p><strong>3 of 4 responses received</strong> · sample state</p>
+        <div class="actions"><a class="button secondary" href="#paused">Pause · preview</a><a class="button secondary" href="#group-results">Skip to results · preview</a><a class="button" href="#group-results">End session preview →</a></div>
+        <div class="actions"><a class="button text" href="#player">See player view →</a></div>
+      </section>
+      <section class="panel" aria-labelledby="scoreboard-heading">
+        <h2 id="scoreboard-heading">Sample scoreboard</h2>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Player</th><th scope="col">Points</th></tr></thead><tbody><tr><td>Sam</td><td>300</td></tr><tr><td>Jordan</td><td>200</td></tr><tr><td>Taylor</td><td>200</td></tr><tr><td>Alex</td><td>100</td></tr></tbody></table></div>
+        <p style="margin-top:18px">Use this view to discuss scoring, response visibility, and host controls with the team.</p>
+      </section>
+    </div>`,
+  player: () => `
+    <div class="practice">
+      <a class="back" href="#lobby">← Sample lobby</a>
+      <h1>Your turn, Sam.</h1>
+      <p class="page-intro">Player view · Room 482916 · Sample nickname: Sam</p>
+      <div class="notice">Sample player screen. Choose an answer to explore the UI; submitting opens the waiting-screen preview without sending a response.</div>
+      <section class="panel" aria-labelledby="player-question">
+        <div class="progress-meta"><span>Question 1 of 8</span><strong>00:24 · sample timer</strong></div>
+        <div class="progress" aria-hidden="true"><span style="width:12.5%"></span></div>
+        <h2 class="question-title" id="player-question">What is the time complexity of binary search on a sorted array?</h2>
+        <div role="radiogroup" aria-labelledby="player-question">
+          <label class="answer"><input type="radio" name="group-answer" value="a"> A · O(n)</label>
+          <label class="answer"><input type="radio" name="group-answer" value="b"> B · O(log n)</label>
+          <label class="answer"><input type="radio" name="group-answer" value="c"> C · O(n²)</label>
+          <label class="answer"><input type="radio" name="group-answer" value="d"> D · O(1)</label>
+        </div>
+        <div class="actions"><a class="button" href="#waiting">Submit · preview →</a><a class="button secondary" href="#host">See host view</a></div>
+      </section>
+    </div>`,
+  join: () => `
+    <div class="practice">
+      <a class="back" href="#library">← Quiz library</a>
+      <h1>Join your group.</h1>
+      <p class="page-intro">A room code and a nickname. You're ready to study together.</p>
+      <div class="notice">UI example only. These fields are editable for design review; the next screen uses sample room 482916 and nickname Sam.</div>
+      <section class="panel" aria-labelledby="join-heading">
+        <h2 id="join-heading">Enter a room</h2>
+        <label class="form-field">Room code<input inputmode="numeric" maxlength="6" value="482916" autocomplete="off"></label>
+        <label class="form-field">Nickname<input maxlength="24" value="Sam" autocomplete="off"><small>This is how other players would see you.</small></label>
+        <div class="actions"><a class="button" href="#player-lobby">Preview join room →</a><a class="button secondary" href="#lobby">See host lobby</a></div>
+      </section>
+    </div>`,
+  'player-lobby': () => `
+    <div class="practice">
+      <a class="back" href="#join">← Leave sample room</a>
+      <h1>You're in, Sam.</h1>
+      <p class="page-intro">Data structures, decoded · Room 482916</p>
+      <div class="notice">Sample waiting lobby. The host and players shown here are illustrative.</div>
+      <section class="panel" aria-labelledby="waiting-heading">
+        <span class="tag">Waiting for host</span>
+        <h2 id="waiting-heading" style="margin-top:18px">The quiz will begin shortly.</h2>
+        <p>In the finished app, this screen would advance when Alex starts the session.</p>
+        <div class="question-summary"><strong>Alex</strong> <span class="tag">Host</span></div>
+        <div class="question-summary"><strong>Sam</strong> <span class="tag">You · Ready</span></div>
+        <div class="question-summary"><strong>Jordan</strong> <span class="tag">Ready</span></div>
+        <div class="question-summary"><strong>Taylor</strong> <span class="tag">Ready</span></div>
+        <div class="actions"><a class="button" href="#player">Preview first question →</a><a class="button secondary" href="#lobby">See host lobby</a></div>
+      </section>
+    </div>`,
+  paused: () => `
+    <div class="practice">
+      <a class="back" href="#host">← Host view</a>
+      <h1>Take a quick pause.</h1>
+      <p class="page-intro">Host view · Data structures, decoded</p>
+      <div class="notice">Sample paused state. No live timer or player connections are running.</div>
+      <section class="panel" aria-labelledby="paused-heading">
+        <span class="tag">Session paused</span>
+        <h2 id="paused-heading" style="margin-top:18px">Ready when you are.</h2>
+        <div class="progress-meta"><span>Question 1 of 8</span><strong>00:24 remaining · sample</strong></div>
+        <p>Proposed behavior: hold the timer and show players a waiting message until the host resumes.</p>
+        <div class="actions"><a class="button" href="#host">Resume · preview →</a><a class="button secondary" href="#group-results">End session · preview</a></div>
+      </section>
+    </div>`,
+  'group-results': () => `
+    <div class="practice">
+      <a class="back" href="#library">← Quiz library</a>
+      <h1>That's a wrap.</h1>
+      <p class="page-intro">Data structures, decoded · Group results</p>
+      <div class="notice">Sample final results. These scores are illustrative and are not calculated from your answers.</div>
+      <section class="panel" aria-labelledby="final-scores-heading">
+        <span class="tag">Session complete · sample</span>
+        <h2 id="final-scores-heading" style="margin-top:18px">Final scoreboard</h2>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">Points</th></tr></thead><tbody><tr><td>1</td><td>Sam</td><td>800</td></tr><tr><td>2</td><td>Jordan</td><td>700</td></tr><tr><td>3</td><td>Taylor</td><td>600</td></tr><tr><td>4</td><td>Alex</td><td>500</td></tr></tbody></table></div>
+        <p style="margin-top:18px">A starting point for deciding how the team presents points, rankings, and a rematch.</p>
+        <div class="actions"><a class="button" href="#lobby">Play again · preview →</a><a class="button secondary" href="#library">Back to quiz library</a></div>
+      </section>
+    </div>`
+};
+</script>
+<script>/* Visual references only: these screens never save, publish, or modify data. */
+window.accountScreens = {
+  'my-quizzes': () => `${back()}<div class="section-heading"><div><h1>Your ideas, ready to study.</h1><p class="page-intro">A home for the quizzes you’re working on and the ones you’ve shared.</p></div>${button('＋ Create a quiz', 'create')}</div><section class="panel"><h2>My quizzes</h2><div class="question-summary"><div class="section-heading"><h3>Data structures, decoded</h3><span class="tag">Draft</span></div><p>Computer science · 8 questions · Edited today</p><div class="actions">${button('Edit quiz', 'edit')}${button('Preview', 'detail', true)}${button('Publish', 'publish', true)}</div></div><div class="question-summary"><div class="section-heading"><h3>The building blocks of life</h3><span class="tag">Published · Public</span></div><p>Biology · 12 questions · Shared last week</p><div class="actions">${button('Edit quiz', 'edit', true)}${button('Preview', 'detail', true)}<button class="button secondary" data-note="Preview only: this would return a published quiz to a draft. No quiz was changed.">Unpublish (preview)</button></div></div></section>${sample('Sample dashboard. Quiz names, ownership, and publishing states are illustrative; links open shared example screens.')}`,
+  publish: () => `<a class="back" href="#my-quizzes">‹ Back to my quizzes</a><div class="practice"><span class="tag">Publish · screen reference</span><h1 style="margin-top:18px">Give your quiz an audience.</h1><p class="page-intro">Choose how people would find Data structures, decoded.</p><section class="panel"><h2>Quiz visibility</h2><label class="answer"><input type="radio" name="visibility" value="public" checked><span><strong>Public</strong><br><small>Listed in the quiz library for everyone to discover.</small></span></label><label class="answer"><input type="radio" name="visibility" value="unlisted"><span><strong>Unlisted</strong><br><small>Available to people who have the quiz link.</small></span></label><label class="answer"><input type="radio" name="visibility" value="private"><span><strong>Private</strong><br><small>Only available in your own quiz workspace.</small></span></label><div class="question-summary"><strong>Ready to share?</strong><p>8 sample questions · Computer science<br>Quiz visibility is a proposed design choice for the team.</p></div><div class="actions">${button('Confirm & return (preview)', 'my-quizzes')}${button('Keep editing', 'edit', true)}</div></section>${sample('UI preview only. Choosing visibility or confirming does not publish anything or change the sample dashboard.')}</div>`,
+  admin: () => `<h1>Keep the study space welcoming.</h1><p class="page-intro">An administration reference for managing accounts and reviewing quizzes.</p>${sample('Admin preview with fictional accounts and quizzes. No permissions, moderation actions, or account changes are implemented.')}<div class="plan-grid"><section class="panel"><h2>Accounts</h2><div class="question-summary"><div class="section-heading"><strong>Alex Chen</strong><span class="tag">Member · Active</span></div><p>alex@example.com</p><button class="button secondary" data-note="Preview only: an administrator could review this account before suspending access. No account was changed.">Suspend account (preview)</button></div><div class="question-summary"><div class="section-heading"><strong>Jordan Lee</strong><span class="tag">Member · Suspended</span></div><p>jordan@example.com</p><button class="button secondary" data-note="Preview only: this would restore account access. No account was changed.">Restore access (preview)</button></div></section><section class="panel"><h2>Quiz moderation</h2><div class="question-summary"><div class="section-heading"><strong>Calculus quick check</strong><span class="tag">Needs review</span></div><p>Sample report: an answer may be incorrect.</p><div class="actions">${button('Preview example', 'detail', true)}<button class="button secondary" data-note="Preview only: a moderator could dismiss the report after review. No report was changed.">Dismiss report (preview)</button><button class="button danger" data-note="Preview only: a moderator could hide this quiz pending review. No quiz was hidden or removed.">Hide quiz (preview)</button></div></div><div class="question-summary"><strong>Data structures, decoded</strong><p>Sample status: no open reports.</p></div></section></div><div class="actions">${button('Back to library', 'library', true)}${button('My quizzes', 'my-quizzes', true)}`,
+  'signed-out': () => `<div class="practice"><span class="tag">Account · sample confirmation</span><h1 style="margin-top:18px">See you next study session.</h1><p class="page-intro">This is how the sign-out confirmation could look.</p><section class="panel"><h2>Keep exploring as a guest</h2><p>Browse a quiz or return to the account screen.</p><div class="actions">${button('Browse quiz library', 'library')}${button('Back to log in', 'account', true)}</div></section>${sample('Visual confirmation only. No signed-in session existed, and no account state was changed.')}</div>`
+};
+</script>
+<script>/* Deliberately a UI reference: all state is illustrative, with no saved data. */
+const main = document.querySelector('main');
+const quizzes = [
+  { title: 'Data structures, decoded', subject: 'Computer science', icon: '{ }', tone: '', description: 'A quick check on arrays, trees, and the algorithms in between.', count: 8, time: 5 },
+  { title: 'The building blocks of life', subject: 'Biology', icon: '✳', tone: 'green', description: 'From cell structures to DNA. Review the essentials before class.', count: 12, time: 8 },
+  { title: 'A little calculus practice', subject: 'Mathematics', icon: 'ƒ', tone: 'gold', description: 'Get comfortable with limits, derivatives, and integrals.', count: 10, time: 7 }
+];
+const button = (text, target, secondary=false) => `<a class="button ${secondary?'secondary':''}" href="#${target}">${text}</a>`;
+const back = () => '<a class="back" href="#library">‹ Back to quiz library</a>';
+const sample = text => `<div class="notice">${text}</div>`;
+const pages = {
+ library: () => `<section class="hero"><div><h1>A little practice.<br>A lot more confidence.</h1><p>Make a quiz, test what you know, or bring your study group together.</p>${button('＋ Create a quiz','create')}</div><div class="hero-art" aria-hidden="true"><div class="paper-card"><small>A little brain warm-up</small><h3>Ready for your next<br>“oh, I get it” moment?</h3><div class="sample-answer">○ &nbsp; Not quite yet</div><div class="sample-answer correct">✓ &nbsp; Let’s give it a try</div></div><span class="art-note">Better, together.</span></div></section><section><div class="section-heading"><h2>Find your next quiz</h2><label class="search"><span class="sr-only">Search quiz titles</span><input id="search" type="search" placeholder="Search quizzes…"></label></div><div class="filters" aria-label="Quiz subjects">${['All quizzes','Computer science','Biology','Mathematics'].map((x,i)=>`<button class="filter ${i===0?'active':''}" data-filter="${x}" aria-pressed="${i===0}">${x}</button>`).join('')}</div><div class="quiz-grid" id="quiz-grid">${quizCards(quizzes)}</div></section><div class="callout"><div><h3>One quiz. Your way to study.</h3><p>Practice at your own pace, or host a session with your group.</p></div><a href="#guide">Explore the screen guide</a></div>`,
+ detail: () => `${back()}<span class="tag">Computer science</span><h1 style="margin-top:16px">Data structures, decoded</h1><p class="page-intro">A quick check on arrays, trees, and the algorithms in between.</p><div class="detail-layout"><section class="panel"><div class="section-heading"><h2>Inside this quiz</h2><span class="subtle">8 questions · 5 min</span></div>${[['What is the time complexity of binary search?','Multiple choice','O(log n)'],['A stack follows a last-in, first-out order.','True or false','True'],['What data structure uses first-in, first-out order?','Fill in the blank','Queue']].map((q,i)=>`<div class="question-summary"><strong>${i+1}. ${q[0]}</strong><p>${q[1]}</p><details><summary>View correct answer</summary><p>${q[2]}</p></details></div>`).join('')}<p class="subtle" style="margin:18px 0 0">Showing 3 representative questions for this design.</p></section><aside><div class="panel"><h2>How do you want to play?</h2><p>Take your time on your own, or get everyone in the same room.</p><div class="actions">${button('Practice solo','practice')}${button('Host a group','lobby',true)}</div></div><div class="panel"><h3>Your quiz</h3><p>Owner controls appear here when you’re signed in.</p>${button('Edit questions','edit',true)}</div></aside></div>`,
+ practice: () => practiceScreen(false),
+ practice2: () => practiceScreen(true),
+ review: () => `${back()}<div class="practice"><span class="tag">Solo practice · sample result</span><h1 style="margin-top:18px">A good start. Keep going.</h1><p class="page-intro">Here’s how an end-of-quiz review could look.</p><section class="panel"><div class="score">6 / 8</div><p>Questions answered correctly</p><div class="progress"><span style="width:75%"></span></div><div class="question-summary"><strong>✓ Binary search</strong><p>Your answer: O(log n) · Correct</p></div><div class="question-summary"><strong>↺ First-in, first-out</strong><p>Your answer: Stack · Correct answer: Queue</p></div><div class="actions">${button('Try again','practice')}${button('Reshuffle & retry','practice2',true)}${button('Back to library','library',true)}</div></section>${sample('Illustrative results only. Scores are not calculated in this reference.')}</div>`,
+ create: () => `${back()}<div class="editor"><h1>Make room for a good question.</h1><p class="page-intro">A simple quiz editor. Add the questions, choose the answers, and you’re ready to share.</p><section class="panel"><div class="form-row"><label class="form-field">Quiz title<input value="Data structures, decoded"></label><label class="form-field">Subject<select><option>Computer science</option><option>Biology</option><option>Mathematics</option></select></label></div><label class="form-field">Description<textarea>A quick check on arrays, trees, and the algorithms in between.</textarea></label><div class="question-editor"><div class="section-heading"><h3>Question 1</h3><button class="button danger" data-note="In the finished editor, this removes the question.">Remove question</button></div><label class="form-field">Question<input value="What is the time complexity of binary search?"></label><label class="form-field">Answer type<select id="answer-type"><option>Multiple choice</option><option>True or false</option><option>Fill in the blank</option></select></label><div id="editor-answers">${editorAnswers('Multiple choice')}</div></div><button class="button secondary" data-note="Repeat this question block to add another question.">＋ Add question</button></section><div class="actions">${button('Preview quiz','detail')}${button('Save draft (preview)','saved',true)}</div>${sample('Editor layout only. You can type to explore the fields; changes are not saved or published.')}</div>`,
+ saved: () => `<div class="practice"><h1>Your draft has a home.</h1><p class="page-intro">A proposed confirmation screen after saving a quiz.</p>${sample('UI preview only: no draft was saved.')}${button('View quiz','detail')}${button('Continue editing','edit',true)}</div>`,
+ account: () => `<div class="practice"><h1>A place for your quizzes.</h1><p class="page-intro">Guests can practice and join a game. An account lets you create quizzes and host your group.</p><section class="panel"><div class="filters"><a class="filter active" href="#account">Log in</a><a class="filter" href="#signup">Create account</a><a class="filter" href="#settings">Settings preview</a></div><label class="form-field">Email<input type="email" placeholder="you@example.com" autocomplete="off"></label><label class="form-field">Password<input type="password" placeholder="Your password" autocomplete="off"></label>${button('Log in (preview)','my-quizzes')}<p class="subtle" style="margin:20px 0 0">Or <a href="#library">continue as a guest</a></p></section>${sample('Account screen reference. Do not enter real credentials; authentication is not connected.')}</div>`,
+ signup: () => `<div class="practice"><h1>Start studying together.</h1><section class="panel"><label class="form-field">Display name<input placeholder="Your name" autocomplete="off"></label><label class="form-field">Email<input type="email" placeholder="you@example.com" autocomplete="off"></label><label class="form-field">Password<input type="password" placeholder="Choose a password" autocomplete="off"></label>${button('Create account (preview)','my-quizzes')}${button('Back to login','account',true)}</section>${sample('Sample form only. No account is created; do not enter real credentials.')}</div>`,
+ settings: () => `<div class="practice"><h1>Make it your study space.</h1><section class="panel"><h2>Account settings</h2><label class="form-field">Display name<input value="Alex"></label><label class="form-field">Practice feedback<select><option>Show answers at the end</option><option>Show answers right away</option></select><small>From the team sketch: choose when to review your answers.</small></label><label class="form-field">Question order<select><option>Original order</option><option>Shuffle every attempt</option></select></label><button class="button" data-note="Settings preview only. Nothing is saved.">Save settings (preview)</button><div class="actions">${button('Log out (preview)','signed-out',true)}</div></section></div>`,
+ waiting: () => `<div class="practice"><span class="tag">Player view · sample state</span><h1 style="margin-top:20px">You’re in. Sit tight.</h1><section class="panel"><h2>Answer received</h2><p>The host will move everyone to the next question.</p><div class="progress"><span style="width:50%"></span></div><div class="actions">${button('See player question','player',true)}${button('See host view','host')}${button('See final scores','group-results',true)}</div></section>${sample('A reference for the waiting state. No answer was sent.')}</div>`,
+ guide: () => `<h1>A shared starting point.</h1><p class="page-intro">Click through the main screens, compare them with the proposal and team sketch, and decide what to build first.</p>${sample('Everything here is a UI reference with sample content. No accounts, quiz storage, scoring, shared rooms, or multiplayer are implemented.')}<div class="plan-grid"><section class="panel"><h2>Study on your own</h2><ol class="plan-list"><li><a href="#library">Browse and search quizzes</a></li><li><a href="#detail">View questions and answers</a></li><li><a href="#practice">Answer a practice question</a></li><li><a href="#review">Review, retry, or reshuffle</a></li></ol></section><section class="panel"><h2>Study with a group</h2><ol class="plan-list"><li><a href="#lobby">Host a lobby and share a link</a></li><li><a href="#player">Join and answer as a player</a></li><li><a href="#host">See timer, responses, and scores</a></li><li><a href="#waiting">Wait for the next question</a></li></ol></section><section class="panel"><h2>Make and manage</h2><ul class="plan-list"><li><a href="#create">Quiz editor: three answer types</a></li><li><a href="#account">Log in or create an account</a></li><li><a href="#settings">Feedback and account settings</a></li></ul></section><section class="panel"><h2>Decisions for the team</h2><ul class="plan-list"><li>Feedback right away or after the quiz?</li><li>Which controls belong to hosts only?</li><li>Publish/search now or after core flows?</li><li>Admin account and quiz management: separate later screen.</li></ul></section></div><div class="callout"><div><h3>Based on your proposal + sketch</h3><p>Suggested layouts, not a finalized system design. Share this file and use the screen names in discussion.</p></div></div>`
+};
+function quizCards(items){return items.length ? items.map(q=>`<article class="quiz-card"><div class="card-top"><div class="subject-icon ${q.tone}">${q.icon}</div><h3>${q.title}</h3><p>${q.description}</p><span class="tag">${q.subject}</span></div><div class="card-bottom"><span>${q.count} questions · ${q.time} min</span><a href="#detail" aria-label="View sample quiz: ${q.title}">View quiz ↗</a></div></article>`).join('') : '<p class="empty">No sample quizzes match. Try another title.</p>';}
+function practiceScreen(second){return `${back()}<div class="practice"><span class="tag">Solo practice</span><div class="progress-meta"><span>Data structures, decoded</span><span>Question ${second?2:1} of 8</span></div><div class="progress"><span style="width:${second?25:12.5}%"></span></div><section class="panel"><p class="subtle">${second?'True or false':'Choose one answer'}</p><h2 class="question-title">${second?'A stack follows a last-in, first-out order.':'What is the time complexity of binary search?'}</h2>${(second?['True','False']:['O(n)','O(log n)','O(n²)','O(1)']).map((a,i)=>`<label class="answer"><input type="radio" name="practice-answer" value="${i}">${a}</label>`).join('')}<div class="nav-buttons">${button('Previous',second?'practice':'detail',true)}${button('Next question',second?'practice3':'practice2')}</div></section><div class="actions">${button('Feedback settings','settings',true)}${button('Finish preview','review',true)}</div>${sample('Three sample questions show the flow. Answers and scores are illustrative; selections are not saved.')}</div>`;}
+function editorAnswers(type){return type==='Fill in the blank'?'<label class="form-field">Accepted keywords<input value="queue, FIFO queue"><small>Keywords that count as a correct answer.</small></label>':`<p class="subtle">Select the correct answer</p>${(type==='True or false'?['True','False']:['O(n)','O(log n)','O(n²)','O(1)']).map((x,i)=>`<label class="answer"><input type="radio" name="correct" aria-label="Mark answer ${i+1} correct" ${i===1?'checked':''}><input aria-label="Answer ${i+1}" value="${x}" style="border:0;background:transparent;width:100%;color:inherit"></label>`).join('')}`;}
+const allScreens = () => ({...pages, ...window.groupScreens, ...window.accountScreens});
+function convertPageLinks(){
+ if(!document.body.dataset.multipage)return;
+ document.querySelectorAll('a[href^="#"]').forEach(a=>{const key=a.getAttribute('href').slice(1);if(allScreens()[key])a.setAttribute('href',`${key}.html`);});
+}
+function render(){
+ const key=location.hash.slice(1)||document.body.dataset.page||'library';
+ const screen=allScreens()[key]||pages.library;
+ main.innerHTML=screen();
+ document.querySelectorAll('[data-nav]').forEach(a=>{const active=a.dataset.nav===key;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+ document.title=`TOOT · ${key.replaceAll('-',' ')} · UI reference`;
+ convertPageLinks();window.scrollTo(0,0);main.focus({preventScroll:true});
+}
+let filter='All quizzes';
+function filterQuizzes(){const query=document.querySelector('#search')?.value.toLowerCase()||'';document.querySelector('#quiz-grid').innerHTML=quizCards(quizzes.filter(q=>(filter==='All quizzes'||q.subject===filter)&&q.title.toLowerCase().includes(query)));convertPageLinks();}
+main.addEventListener('input',e=>{if(e.target.id==='search')filterQuizzes();});
+main.addEventListener('change',e=>{if(e.target.id==='answer-type')document.querySelector('#editor-answers').innerHTML=editorAnswers(e.target.value);});
+main.addEventListener('click',e=>{const chip=e.target.closest('[data-filter]');if(chip){filter=chip.dataset.filter;document.querySelectorAll('[data-filter]').forEach(b=>{b.classList.toggle('active',b===chip);b.setAttribute('aria-pressed',b===chip);});filterQuizzes();}const note=e.target.closest('[data-note]');if(note){let el=document.querySelector('#visible-note');if(!el){el=document.createElement('div');el.id='visible-note';el.className='notice';el.setAttribute('role','status');note.after(el);}el.textContent=note.dataset.note;}});
+window.addEventListener('hashchange',()=>{filter='All quizzes';render();});
+
+const filledEditor = pages.create;
+pages.edit = () => filledEditor().replace('Make room for a good question.', 'Edit your quiz.').replace('href="#create"','href="#edit"');
+pages.create = () => filledEditor()
+ .replace('value="Data structures, decoded"','placeholder="e.g. Data structures, decoded"')
+ .replace('value="What is the time complexity of binary search?"','placeholder="Write your first question"')
+ .replace('>A quick check on arrays, trees, and the algorithms in between.</textarea>',' placeholder="What will people practice?"></textarea>')
+ .replaceAll(/value="O\([^"<]+\)"/g,'placeholder="Answer option"');
+pages.practice3 = () => `${back()}<div class="practice"><span class="tag">Solo practice · fill in the blank</span><div class="progress-meta"><span>Data structures, decoded</span><span>Question 3 of 8</span></div><div class="progress"><span style="width:37.5%"></span></div><section class="panel"><h1 class="question-title">What data structure uses first-in, first-out order?</h1><label class="form-field">Your answer<input placeholder="Type your answer"></label><div class="nav-buttons">${button('Previous','practice2',true)}${button('Finish preview','review')}</div><div class="actions">${button('See immediate feedback','feedback',true)}</div></section>${sample('Sample question. Typed answers are not saved or graded.')}</div>`;
+pages.feedback = () => `${back()}<div class="practice"><h1>That’s right.</h1><p class="page-intro">An example of feedback shown immediately after a question.</p><section class="panel"><span class="tag">Correct answer</span><h2 style="margin-top:20px">Queue</h2><p>A queue removes items in the same order they were added: first in, first out.</p><div class="actions">${button('Continue to review','review')}${button('Change feedback timing','settings',true)}</div></section>${sample('Illustrative correct-answer state; it does not evaluate your input.')}</div>`;
+pages.search = () => `<a class="back" href="#library">‹ Quiz library</a><h1>Find a quiz.</h1><label class="form-field">Search by title<input type="search" value="data structures" aria-describedby="search-note"></label><p class="subtle" id="search-note">Sample results for “data structures” · 1 quiz</p><div class="quiz-grid">${quizCards([quizzes[0]])}</div><div class="actions">${button('View no-results state','empty',true)}</div>`;
+pages.empty = () => `<h1>No quizzes found.</h1><p class="page-intro">A sample empty search for “quantum gardening”. Try fewer words or browse all quizzes.</p><section class="panel"><label class="form-field">Search by title<input type="search" value="quantum gardening"></label><div class="actions">${button('See search results','search')}${button('Browse all quizzes','library',true)}</div></section>`;
+const originalLibrary=pages.library;
+pages.library=()=>originalLibrary().replace('Explore the screen guide','Explore all pages').replace('</section><div class="callout">','<div class="actions">'+button('Search results example','search',true)+button('Join a game','join',true)+'</div></section><div class="callout">');
+const screenGroups = [
+ ['Browse & study', [['library','Home / quiz library'],['search','Search results'],['empty','No search results'],['detail','Quiz details'],['practice','Practice: multiple choice'],['practice2','Practice: true or false'],['practice3','Practice: fill in the blank'],['feedback','Immediate feedback'],['review','Review and retry']]],
+ ['Create & manage quizzes', [['my-quizzes','My quizzes'],['create','Create quiz'],['edit','Edit questions'],['saved','Draft confirmation'],['publish','Publish / visibility']]],
+ ['Play together', [['lobby','Host lobby'],['join','Join with code and nickname'],['player-lobby','Player waiting lobby'],['host','Host active session'],['paused','Host paused session'],['player','Player question'],['waiting','Answer submitted'],['group-results','Final scoreboard']]],
+ ['Account & administration', [['account','Log in'],['signup','Create account'],['settings','Account and practice settings'],['signed-out','Signed out'],['admin','Admin management']]]
+];
+pages.guide=()=>`<h1>Every screen, in one place.</h1><p class="page-intro">Use these page-by-page references to walk through the basic usage of TOOT with your team.</p>${sample('UI reference only. Fields and controls demonstrate design; nothing is saved, published, authenticated, or sent to other players.')}<div class="plan-grid">${screenGroups.map(([title,links])=>`<section class="panel"><h2>${title}</h2><ol class="plan-list">${links.map(([key,label])=>`<li><a href="#${key}">${label}</a></li>`).join('')}</ol></section>`).join('')}</div><div class="callout"><div><h3>Three simple walkthroughs</h3><p>Guest: browse → practice → review.<br>Creator: log in → my quizzes → create → preview → publish.<br>Group: host lobby → join → play → scoreboard.</p></div></div>`;
+render();
+</script>
+</body>
+</html>

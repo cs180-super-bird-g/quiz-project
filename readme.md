@@ -4,6 +4,12 @@ A simple set of click-through UI references for planning **Tool of Open Testing*
 
 ## Open the reference
 
+For separate pages, open `reference-pages/index.html`. It links to 28 screen references covering the basic flows. Share `toot-ui-pages.zip`; teammates can unzip it and open `index.html` without setup. Keep the extracted folder together.
+
+The pages cover search and empty states, all three practice question types, review/feedback, creating/editing/publishing quizzes, host and player lobbies, pause and results, accounts/settings/sign-out, and admin management.
+
+For the original single-file version:
+
 Open `reference-ui.html` directly in a browser. It includes its CSS and JavaScript, so you can share that single file with teammates without installing anything.
 
 All content is sample data. The screens illustrate layout and navigation only: there is no persistence, authentication, or real multiplayer functionality.
@@ -40,4 +46,4 @@ Use the proposal as the source of truth for final scope and these screens to dis
 2. Identify the information each screen needs and sketch the data model.
 3. Choose the smallest initial implementation flow and divide the work.
 
-To regenerate the shareable file after editing the templates or assets, run `python3 scripts/export_reference.py`.
+To regenerate both formats and the ZIP after editing the templates or assets, run `python3 scripts/export_reference.py`.

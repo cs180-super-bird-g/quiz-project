@@ -7,8 +7,9 @@
   <p class="brand-caption">Tool of Open Testing</p>
   <nav aria-label="Main navigation">
     <a href="#library" data-nav="library"><span aria-hidden="true">▦</span> Quiz library</a>
+    <a href="#my-quizzes" data-nav="my-quizzes"><span aria-hidden="true">▤</span> My quizzes</a>
     <a href="#create" data-nav="create"><span aria-hidden="true">＋</span> Create a quiz</a>
-    <a href="#lobby" data-nav="lobby"><span aria-hidden="true">♧</span> Group session</a>
+    <a href="#join" data-nav="join"><span aria-hidden="true">♧</span> Join a game</a>
     <a href="#account" data-nav="account"><span aria-hidden="true">○</span> Account</a>
     <a href="#guide" data-nav="guide"><span aria-hidden="true">◇</span> Screen guide</a>
   </nav>
@@ -22,5 +23,6 @@
 </div>
 <div id="announcement" class="sr-only" role="status" aria-live="polite"></div>
 <script src="{{ url_for('static', filename='group-screens.js') }}" defer></script>
+<script src="{{ url_for('static', filename='account-screens.js') }}" defer></script>
 <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 {% endblock %}
