@@ -1,10 +1,11 @@
-<html>
-	<head>
-		{% block head %}
-        <meta http-equiv="content-type" content="text/html; charset=UTF-8">
-        <link rel="stylesheet" href = {{ url_for('static', filename='style.css') }} >
-		<title>{% block title %}{% endblock %} - {{ config['SITE_NAME'] }}</title>
-		{% endblock %}
-	</head>
-	<div id="content">{% block content %}{% endblock %}</div>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="TOOT: a simple quiz app prototype and system planning reference for CS180 Team 8.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <title>{% block title %}TOOT{% endblock %}</title>
+</head>
+<body>{% block content %}{% endblock %}</body>
 </html>

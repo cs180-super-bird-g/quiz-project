@@ -1,0 +1,26 @@
+{% extends "_base.html" %}
+{% block title %}TOOT · Study together{% endblock %}
+{% block content %}
+<a class="skip" href="#main">Skip to content</a>
+<aside class="sidebar">
+  <a href="#library" class="brand"><span class="brand-mark">t.</span> toot<span class="brand-dot">●</span></a>
+  <p class="brand-caption">Tool of Open Testing</p>
+  <nav aria-label="Main navigation">
+    <a href="#library" data-nav="library"><span aria-hidden="true">▦</span> Quiz library</a>
+    <a href="#create" data-nav="create"><span aria-hidden="true">＋</span> Create a quiz</a>
+    <a href="#lobby" data-nav="lobby"><span aria-hidden="true">♧</span> Group session</a>
+    <a href="#account" data-nav="account"><span aria-hidden="true">○</span> Account</a>
+    <a href="#guide" data-nav="guide"><span aria-hidden="true">◇</span> Screen guide</a>
+  </nav>
+  <div class="sidebar-note"><span class="tiny-dot"></span> A starting point for Team 8<p>Explore the screens.<br>Then build the real thing.</p></div>
+  <div class="profile"><div class="avatar">G</div><div><strong>Sample workspace</strong><small>UI reference only</small></div></div>
+</aside>
+<div class="workspace">
+  <header class="topbar"><span>CS180 <span class="slash">/</span> Team 8</span><span class="prototype">UI reference · sample data</span></header>
+  <main id="main" tabindex="-1"></main>
+  <footer>TOOT / Team 8 <span>Built to study. Kept simple.</span></footer>
+</div>
+<div id="announcement" class="sr-only" role="status" aria-live="polite"></div>
+<script src="{{ url_for('static', filename='group-screens.js') }}" defer></script>
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+{% endblock %}
