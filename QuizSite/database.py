@@ -4,4 +4,5 @@
 from init import *
 from data_common import *
 from data_user import User
-
+from data_quiz import Quiz
+from data_question import *
