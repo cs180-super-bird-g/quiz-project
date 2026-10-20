@@ -46,7 +46,7 @@ class Quiz():
     @staticmethod
     def from_id(quiz_id : int) -> 'Quiz | None':
         """Returns the Quiz entry with the given id, or none if none is found"""
-        return None
+        return Quiz()
     @staticmethod
     def from_json(quiz_json : str) -> 'Quiz':
         """Parses a json serialization of the quiz into a new Quiz object.

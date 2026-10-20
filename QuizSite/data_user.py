@@ -28,7 +28,7 @@ class User():
     @staticmethod
     def from_id(user_id : int) -> 'User | None':
         """Returns the User entry with the given id, or none if none is found"""
-        return None
+        return User()
     @staticmethod
     def new_user(name : str) -> 'User':
         """Creates a new user with the given name."""
