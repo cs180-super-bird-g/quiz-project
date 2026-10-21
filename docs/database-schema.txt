@@ -1,3 +1,12 @@
+storage:
+  - SQLite; default file: QuizSite/quiz.sqlite (ignored by git)
+  - Override the path with the Flask DATABASE config key if needed.
+  - Tables are created automatically on the first database request.
+  - JSON fields are stored as JSON text; enum fields are stored as integers.
+  - Foreign keys are enabled on every connection.
+  - Executable table definitions: QuizSite/schema.sql
+  - Connection management: QuizSite/database.py
+
 enum:
   - authority_enum:
       - GUEST    ; no account
@@ -11,12 +20,12 @@ tables:
   - users
     ; Stores information needed on user accounts
       - id             ( int <unique> )
-      - token          ( string ) ; API token? (TBD)
-      - name           ( string )
-      - auth           ( ? )      ; Password/password hash/exact method TBD
+      - token          ( string ) ; unique SHA-256 hash of active bearer token; empty string when logged out
+      - name           ( string <unique, case-insensitive> ) ; trimmed, 3-30 ASCII letters/digits/underscores
+      - auth           ( string ) ; Werkzeug scrypt salted password hash; never plaintext
       - time_created   ( int )
       - settings       ( json )
-        schema: <TBD>  
+        schema: {} ; reserved settings object, defaults to empty
       - authority      ( authority_enum )
   - quizzes
       - id             ( int <unique> )
@@ -53,3 +62,15 @@ tables:
     ; it maps tag strings to quiz IDs for searching
     - tag     ( string )
     - quiz_id ( int [quiz:id] )
+
+API account rules:
+  - Registration sets authority to USER and creates one active token.
+  - Login replaces the token; logout and password changes clear it.
+  - Raw tokens are returned only by registration/login, never stored.
+  - Account edits may change name and password after checking current_password.
+  - Reject account removal while quizzes still reference the user's id.
+  - Quiz creation sets owner_id from the authenticated user.
+  - Only the quiz owner can edit or remove it.
+  - Quiz removal also removes its tag_map entries.
+  - Related writes must be atomic (all succeed or none are saved).
+  - No new tables or columns are required by this API contract.
