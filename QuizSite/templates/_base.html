@@ -4,7 +4,13 @@
         <meta http-equiv="content-type" content="text/html; charset=UTF-8">
         <link rel="stylesheet" href = {{ url_for('static', filename='style.css') }} >
 		<title>{% block title %}{% endblock %} - {{ config['SITE_NAME'] }}</title>
+		<script src={{ url_for('static', filename='nav.js') }} defer></script>
 		{% endblock %}
 	</head>
+	<nav id="navbar-container">
+		<button id="navbar-toggle" onclick="toggleNavbar()">☰</button>
+		
+	</nav>
+		
 	<div id="content">{% block content %}{% endblock %}</div>
 </html>
