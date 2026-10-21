@@ -41,3 +41,22 @@ body
 	margin-top: 0.5em;
 	z-index: 2;
 }
+
+#navbar-menu {
+	display: flex;
+	flex-direction: column;
+	align-self: center;
+	gap: 3em;
+	text-align: center;
+}
+
+#navbar-menu.hide {
+	display: none;
+}
+
+.buttonPadding {
+	padding-left: 2em;
+	padding-right: 2em;
+	padding-top: 0.5em;
+	padding-bottom: 0.5em;
+}

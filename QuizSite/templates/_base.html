@@ -8,8 +8,19 @@
 		{% endblock %}
 	</head>
 	<nav id="navbar-container">
-		<button id="navbar-toggle" onclick="toggleNavbar()">☰</button>
-		
+		{% block navbar %}
+			<button id="navbar-toggle" onclick="toggleNavbar()">☰</button>
+			 <div id="navbar-menu">
+				<!-- whatever the var for authority is -->
+				{% if 1 %}
+					<p style="color: #ffffff; font-size: 2em; font-weight: bold;">UserName</p>
+					<a href="{{ url_for('create_quiz') }}" class="nav-link buttonPadding" style="background-color: #ffffff; color: #000000; text-decoration: none; border-radius: 15px; font-size: 1.5em;">Create Quiz</a>
+				{% else %}
+					<a href="{{ url_for('signup') }}" class="nav-link buttonPadding" style="background-color: #ffffff; color: #000000; text-decoration: none; border-radius: 15px; font-size: 1.5em; 	margin-top: 5em;">Sign Up</a>
+					<a href="{{ url_for('login') }}" class="nav-link buttonPadding" style="background-color: #ffffff; color: #000000; text-decoration: none; border-radius: 15px; font-size: 1.5em;">Login</a>
+				{% endif %}
+			</div>
+		{% endblock %}
 	</nav>
 		
 	<div id="content">{% block content %}{% endblock %}</div>
