@@ -14,3 +14,15 @@ def index():
 @app.route("/home")
 def home():
     return render_template("_placeholder.html")
+
+@app.route("/signup")
+def signup():
+    return render_template("_placeholder.html")
+
+@app.route("/login")
+def login():
+    return render_template("_placeholder.html")
+
+@app.route("/create_quiz")
+def create_quiz():
+    return render_template("_placeholder.html")
