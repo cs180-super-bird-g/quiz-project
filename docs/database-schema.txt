@@ -1,0 +1,55 @@
+enum:
+  - authority_enum:
+      - GUEST    ; no account
+      - USER     ; default account authority
+      - ADMIN
+  - visibility_enum:
+      - PRIVATE  ; can only be seen by the owner
+      - UNLISTED ; can be linked to but does not appear in searches
+      - PUBLIC   ; fully public
+tables: 
+  - users
+    ; Stores information needed on user accounts
+      - id             ( int <unique> )
+      - token          ( string ) ; API token? (TBD)
+      - name           ( string )
+      - auth           ( ? )      ; Password/password hash/exact method TBD
+      - time_created   ( int )
+      - settings       ( json )
+        schema: <TBD>  
+      - authority      ( authority_enum )
+  - quizzes
+      - id             ( int <unique> )
+      - title          ( string )
+      - description    ( string )
+      - owner_id       ( int [user:id] )
+      - time_created   ( int )
+      - time_updated   ( int )
+      - visibility     ( visibility_enum )
+      - views          ( int )
+      - practice_plays ( int )
+      - quiz_data      ( json )
+        schema:
+          {
+            questions = [
+              {
+                ; types: "choice", "response"
+                type = <str>,
+                text = <str>,
+                ; choices field is for "choice" type
+                ?choices = [{text = <str>, is_correct = <bool>}],
+                ; answer field is for "response" type
+                ; each is a regex
+                ?answers = [<str>],
+                ; if the question has a unique time limit
+                ?time = <int>, 
+                ; if the question should give a set number of points
+                ?value = <int>
+              }, ...
+            ]
+          }
+  - tag_map
+    ; feature suggested by the TA that can be implemented as an extension
+    ; it maps tag strings to quiz IDs for searching
+    - tag     ( string )
+    - quiz_id ( int [quiz:id] )
