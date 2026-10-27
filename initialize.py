@@ -53,8 +53,8 @@ if __name__ == "__main__":
     cursor = connection.cursor()
 
     # execute initial tables
-    cursor.execute(user_def)
-    cursor.execute(quiz_def)
+    cursor.executescript(user_def)
+    cursor.executescript(quiz_def)
 
     # execute initial commands given
     for sql in args.sql:
@@ -69,7 +69,7 @@ if __name__ == "__main__":
                 f.close()
         if sql_text == '_':
             continue
-        cursor.execute(sql_text)
+        cursor.executescript(sql_text)
     
     connection.commit()
     connection.close()
