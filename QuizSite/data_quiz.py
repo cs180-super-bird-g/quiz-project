@@ -1,5 +1,6 @@
 from data_common import *
 from data_question import *
+import database_functions as db
 
 class Quiz():
     quiz_id : int
