@@ -1,6 +1,7 @@
 CREATE TABLE Quizes (
     QuizId         INT IDENTITY PRIMARY KEY,
     Title          TEXT NOT NULL,
+    Description    TEXT NOT NULL,
     OwnerId        INT,
     TimeCreated    INT,
     TimeUpdated    INT,
