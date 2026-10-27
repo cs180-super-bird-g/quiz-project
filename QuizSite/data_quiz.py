@@ -1,3 +1,4 @@
+from time import time
 from data_common import *
 from data_question import *
 import database_functions as db
@@ -47,16 +48,90 @@ class Quiz():
     @staticmethod
     def from_id(quiz_id : int) -> 'Quiz | None':
         """Returns the Quiz entry with the given id, or none if none is found"""
-        return Quiz()
+        try:
+            data = db.provider.get_quiz_data(quiz_id)
+            quiz = Quiz()
+            quiz.quiz_id = data['QuizId']
+            quiz.title = data['Title']
+            quiz.description = data['Description']
+            quiz.owner_id = data['OwnerId']
+            quiz.time_created = data['TimeCreated']
+            quiz.time_updated = data['TimeUpdated']
+            quiz.visibility = data['Visibility']
+            quiz.views = data['Views']
+            quiz.practice_plays = data['PracticePlays']
+            # TODO: Parse QuizData to questions list
+            return quiz
+        except ValueError:
+            return None
     @staticmethod
     def from_json(quiz_json : str) -> 'Quiz':
         """Parses a json serialization of the quiz into a new Quiz object.
            If the JSON is invalid, will throw an exception."""
         return Quiz()
+    @staticmethod
+    def new_quiz(title : str, owner_id : int) -> 'Quiz':
+        """Creates a new blank quiz with the given title owned by the given user ID.
+        Returns ValueError if the given owner is invalid
+        Returns ValueError if the title is invalid."""
+        # checks
+        try:
+            db.provider.get_user_data(owner_id)
+        except ValueError:
+            raise ValueError
+
+        if not (Quiz.is_title_valid(title)):
+            raise ValueError
+
+        q = Quiz()
+        q.title = title
+        q.owner_id = owner_id
+        q.time_created = int(time())
+        q.time_updated = q.time_created
+
+        data = {}
+        data['Title'] = q.title
+        data['Description'] = q.description
+        data['OwnerId'] = q.owner_id
+        data['TimeCreated'] = q.time_created
+        data['TimeUpdated'] = q.time_updated
+        data['Visibility'] = int(q.visibility)
+        data['Views'] = q.views
+        data['PracticePlays'] = q.practice_plays
+        # TODO: serialize question list and add
+        data['QuizData'] = '_'
+
+        q.quiz_id = db.provider.new_quiz_data(data)
+        return q
+    @staticmethod
+    def is_title_valid(title : str) -> bool:
+        """Validates that the given title is valid for a Quiz"""
+        # TODO: Do
+        return True
+    @staticmethod
+    def is_description_valid(description : str) -> bool:
+        """Validates that the given description is valid for a Quiz"""
+        # TODO: Do
+        return True
     def to_json(self) -> str:
         """Returns a json serialization of the quiz.""" 
         return ""
     def update_record(self):
         """Updates the database record of the Quiz entry with the calling object's data.
            Automatically updates the time_updated attribute."""
-        pass
+        # set time
+        self.time_updated = int(time())
+        # update record
+        d = {}
+        d['Title'] = self.title
+        d['Description'] = self.description
+        d['OwnerId'] = self.owner_id
+        d['TimeCreated'] = self.time_created
+        d['TimeUpdated'] = self.time_updated
+        d['Visibility'] = self.visibility
+        d['Views'] = self.views
+        d['PracticePlays'] = self.practice_plays
+        # TODO: serialize question list and add
+        d['QuizData'] = '_'
+
+        db.provider.update_quiz_data(self.quiz_id, d)

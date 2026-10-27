@@ -6,6 +6,7 @@ from database_provider import DatabaseProvider
 provider : DatabaseProvider
 
 def connect_database():
+    global provider
     """Initializes database connection using the configured provider"""
     match config['DATABASE_PROVIDER']:
         case 'sqlite':
