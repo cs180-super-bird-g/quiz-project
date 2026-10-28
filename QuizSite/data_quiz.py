@@ -81,7 +81,7 @@ class Quiz():
         d['practice_plays'] = self.practice_plays
         questions = []
         for question in self.questions:
-            questions.append(json.loads(question.to_json()))
+            questions.append(question.to_dict())
         d['questions'] = questions
         return json.dumps(d)
     def update_record(self):

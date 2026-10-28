@@ -31,26 +31,30 @@ class Question():
     def get_keyword() -> str:
         return "_invalid_"
     @staticmethod
+    def from_dict(question_dict : dict) -> 'Question':
+        for question_type in Question.get_question_type_list():
+            if question_type.get_keyword() == question_dict['keyword']:
+                return question_type.from_dict(question_dict)
+
+        question = Question()
+        question.text = question_dict['text']
+        question.keyword = question_dict['keyword']
+        return question
+    @staticmethod
     def from_json(question_json : str) -> 'Question':
         """Parses a json serialization of the question into a new Question object.
            If the JSON is invalid, will throw an exception."""
-        # TODO/NOTE: To avoid changing the interface currently converting between json/string an unneeded number of times
-        #            Ideally refactor at some point
         d = json.loads(question_json)
-        for question_type in Question.get_question_type_list():
-            if question_type.get_keyword() == d['keyword']:
-                return question_type.from_json(question_json)
-
-        question = Question()
-        question.text = d['text']
-        question.keyword = d['keyword']
-        return question
-    def to_json(self) -> str:
-        """Returns a json serialization of the question.""" 
+        return Question.from_dict(d)
+    def to_dict(self) -> dict:
+        """Returns a dictionary serialization of the question.""" 
         d = {}
         d['text'] = self.text
         d['keyword'] = self.keyword
-        return json.dumps(d)
+        return d
+    def to_json(self) -> str:
+        """Returns a json serialization of the question.""" 
+        return json.dumps(self.to_dict())
     @staticmethod
     def get_question_type_list() -> list:
         """Returns list of the question subclasses"""
@@ -69,16 +73,15 @@ class ChoiceQuestion(Question):
     def get_keyword() -> str:
         return "choice"
     @staticmethod
-    def from_json(question_json : str) -> 'ChoiceQuestion':
+    def from_dict(question_dict : dict) -> 'ChoiceQuestion':
         question = ChoiceQuestion()
-        d = json.loads(question_json)
-        question.text = d['text']
-        question.keyword = d['keyword']
+        question.text = question_dict['text']
+        question.keyword = question_dict['keyword']
         question.options = []
-        for option in d['options']:
+        for option in question_dict['options']:
             question.options.append(ChoiceOption.from_dict(option))
         return question
-    def to_json(self) -> str:
+    def to_dict(self) -> dict:
         d = {}
         d['text'] = self.text
         d['keyword'] = self.keyword
@@ -86,7 +89,7 @@ class ChoiceQuestion(Question):
         for option in self.options:
             options.append(option.to_dict())
         d['options'] = options
-        return json.dumps(d)
+        return d
 
 class ResponseQuestion(Question):
     """A question that accepts a free response input and compares it against a number of possible answers"""
@@ -102,16 +105,15 @@ class ResponseQuestion(Question):
     def get_keyword() -> str:
         return "response"
     @staticmethod
-    def from_json(question_json : str) -> 'ResponseQuestion':
+    def from_dict(question_dict : dict) -> 'ResponseQuestion':
         question = ResponseQuestion()
-        d = json.loads(question_json)
-        question.text = d['text']
-        question.keyword = d['keyword']
-        question.answers = d['answers']
+        question.text = question_dict['text']
+        question.keyword = question_dict['keyword']
+        question.answers = question_dict['answers']
         return question
-    def to_json(self) -> str:
+    def to_dict(self) -> dict:
         d = {}
         d['text'] = self.text
         d['keyword'] = self.keyword
         d['answers'] = self.answers
-        return json.dumps(d)
+        return d
