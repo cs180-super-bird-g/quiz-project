@@ -1,4 +1,5 @@
 {
 	"SITE_NAME" : "to be decided",
-	"SITE_DESCRIPTION" : "???"
+	"SITE_DESCRIPTION" : "???",
+	"DATABASE_PROVIDER" : "sqlite"
 }
