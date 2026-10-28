@@ -52,6 +52,32 @@ def get_quiz(quiz_id):
     return jsonify(quiz_response(find_quiz(quiz_id, current_user(required=False))))
 
 
+def quiz_counters(quiz):
+    return {
+        'quiz_id': quiz.quiz_id,
+        'views': quiz.views,
+        'practice_plays': quiz.practice_plays,
+    }
+
+
+@quizzes.post('/quizzes/<int:quiz_id>/views')
+@transaction
+def record_quiz_view(quiz_id):
+    """Record a page view through Ruben's atomic increment query."""
+    quiz = find_quiz(quiz_id, current_user(required=False))
+    quiz.add_view()
+    return jsonify(quiz_counters(quiz))
+
+
+@quizzes.post('/quizzes/<int:quiz_id>/practice-plays')
+@transaction
+def record_practice_play(quiz_id):
+    """Record starting practice; answers and scores remain client-side."""
+    quiz = find_quiz(quiz_id, current_user(required=False))
+    quiz.add_practice_play()
+    return jsonify(quiz_counters(quiz))
+
+
 @quizzes.post('/quizzes')
 @transaction
 def create_quiz():

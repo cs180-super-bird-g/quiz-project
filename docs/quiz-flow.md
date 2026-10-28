@@ -173,4 +173,27 @@ a second successful POST creates another quiz. The API has no idempotency key.
 - There are no play, answer-submission, score, or results endpoints yet.
   Fetching a quiz returns its answers along with its questions, so this API is
   suitable for loading content into an editor or practice UI, not secure scoring.
-- Reading a quiz does not currently increment `views` or `practice_plays`.
+- Reading a quiz does not increment `views` or `practice_plays`; use the explicit
+  counter calls below.
+
+## Record a view or practice start
+
+After successfully loading a quiz page, send:
+
+```http
+POST /api/quizzes/12/views
+```
+
+When the user actually starts practice, send:
+
+```http
+POST /api/quizzes/12/practice-plays
+```
+
+Send no body. Include `Authorization: Bearer <token>` if logged in; it is
+required for an owner's private quiz. Visitors can record events on public or
+unlisted quizzes. Each response is `200` with `quiz_id`, `views`, and
+`practice_plays`. Each call adds one, so call once per UI event and do not blindly
+retry an uncertain network result. These calls do not submit answers or scores.
+
+Owner quiz discovery is tracked in [Ruben's database TODO #22](https://github.com/cs180-super-bird-g/quiz-project/issues/22).

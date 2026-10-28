@@ -17,6 +17,8 @@ IDs are positive integers. Timestamps are Unix timestamps.
 | POST | `/api/quizzes` | Quiz input | `201` Created Quiz |
 | PATCH | `/api/quizzes/{id}` | Fields to change from Quiz input | `200` Updated Quiz |
 | DELETE | `/api/quizzes/{id}` | None | `204` No body |
+| POST | `/api/quizzes/{id}/views` | None | `200` Updated counters |
+| POST | `/api/quizzes/{id}/practice-plays` | None | `200` Updated counters |
 
 Quiz summaries contain all Quiz fields except `questions`.
 Private quizzes are visible only to their owner. Unlisted quizzes can be
@@ -226,6 +228,28 @@ keys are rejected; update callers rather than sending both formats.
 Question responses include correct answers. There is no secure scoring or play
 submission endpoint yet. Public listings omit questions, and reads do not
 currently increment view/practice counters.
+
+## View and practice counters
+
+Call `POST /api/quizzes/{id}/views` when opening a quiz page, and
+`POST /api/quizzes/{id}/practice-plays` when starting a practice attempt.
+Neither takes a body; each successful call increments only its own counter by one.
+Both return `200`:
+
+```json
+{"quiz_id": 1, "views": 3, "practice_plays": 1}
+```
+
+Public and unlisted quizzes allow visitors to record events without a token.
+Private quizzes require their owner's bearer token. Missing/hidden quizzes return
+`404`; a supplied invalid token returns `401`. Access is checked before the write.
+These are simple event counts, not unique visitors or scored attempts. Repeated
+POSTs increment again, so do not automatically retry an uncertain request.
+GET requests remain read-only. The existing `Quiz.add_view()` and
+`Quiz.add_practice_play()` methods perform the underlying provider increments.
+
+See [database query coverage](api-db-queries.md) for the route/provider mapping
+and the remaining owner-list query assigned to Ruben.
 
 ## Errors
 
