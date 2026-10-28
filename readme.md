@@ -66,7 +66,7 @@ that can log in through the API.
 ## Existing databases
 
 Ruben's existing database is used in place; initialization adds the missing
-`Token` column and username/token indexes. Duplicate usernames that differ only
+`Token`/`Email` columns and username/token/email indexes. Duplicate usernames that differ only
 by case must be resolved before the unique index can be added.
 
 If you used the old API database, stop the app and copy its data into the shared
@@ -89,3 +89,22 @@ python3 -m unittest discover -s tests -v
 
 Tests use temporary databases and cover API flows, model/API round trips,
 existing Ruben databases, legacy API migration, and transaction rollback.
+
+## Minimal account UI reference
+
+```sh
+source .venv/bin/activate
+python3 run_auth_demo.py
+```
+
+Open http://127.0.0.1:5011/login. On a fresh demo database, use
+`demo@example.com` / `demo-password-123`.
+
+The page has only login, current-user debug details with Logout/Edit buttons,
+and an edit form with Save. It uses the real API, Andrew's password helpers,
+and Ruben's database provider. The separate `QuizSite/db/auth-demo.sqlite`
+persists edits; restarting does not reset your credentials.
+
+See [the wiring guide](docs/auth-demo.md) and the commented
+`QuizSite/static/auth_demo.js`. Authentication is **bearer only**, with the token
+in this tab's `sessionStorage`; no login cookies are used.

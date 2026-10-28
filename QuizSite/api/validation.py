@@ -19,6 +19,15 @@ def validate_name(name):
     return name
 
 
+def validate_email(email):
+    if not isinstance(email, str):
+        raise APIError('Email must be a string')
+    email = email.strip().lower()
+    if len(email) > 254 or not re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+', email):
+        raise APIError('Enter a valid email address')
+    return email
+
+
 def validate_quiz(body, creating=False):
     """Validate editable quiz fields without changing any stored data."""
 

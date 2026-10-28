@@ -28,22 +28,29 @@ Protected routes use the bearer token described below.
 
 | Method | Route | Request body | Success response |
 | --- | --- | --- | --- |
-| POST | `/api/auth/register` | `name`, `password` | `201` Token and User |
-| POST | `/api/auth/login` | `name`, `password` | `200` Token and User |
+| POST | `/api/auth/register` | `name`, `password`, optional `email` | `201` Token and User |
+| POST | `/api/auth/login` | `email` or `name`, plus `password` | `200` Token and User |
 | GET | `/api/auth/me` | None; bearer token required | `200` User |
 | PATCH | `/api/auth/me` | Account changes below; bearer token required | `200` Updated User |
 | DELETE | `/api/auth/me` | `current_password`; bearer token required | `204` No body |
 | POST | `/api/auth/logout` | None; bearer token required | `204` No body |
 | GET | `/api/users/{id}` | None | `200` User |
 
-Register and login use the same request shape:
+Register with a username and password, optionally including an email for email login:
 
 ```json
 {
   "name": "alex",
+  "email": "alex@example.com",
   "password": "example-password"
 }
 ```
+
+Login accepts exactly one identifier: `email` or `name`, plus `password`.
+For example, `{"email": "alex@example.com", "password": "example-password"}`.
+Existing username-based callers can still send `name` instead. Emails are trimmed,
+lowercased, syntax-checked, and unique case-insensitively. This is an account
+identifier, not a verified email; email verification/reset is not implemented.
 
 Registration creates an account and signs it in. Both routes return:
 
@@ -54,6 +61,7 @@ Registration creates an account and signs it in. Both routes return:
   "user": {
     "id": 1,
     "name": "alex",
+    "email": "alex@example.com",
     "time_created": 1790000000
   }
 }
@@ -80,7 +88,7 @@ Quiz creation uses that user's ID as `owner_id`.
 }
 ```
 
-`current_password` is required. Send `name`, `password`, or both; omitted
+`current_password` is required. Send any of `name`, `email`, or `password`; omitted
 fields stay unchanged. Use the same name and password rules as registration.
 Reject other fields and requests with no changes supplied with `400`.
 A name owned by another user returns `409`; keeping your own name is allowed.
@@ -88,7 +96,8 @@ An incorrect current password returns `401` with
 `{"error": "Invalid current password"}`.
 Validate all changes before saving, so a failed request changes nothing.
 Changing the password invalidates the token; log in again with the new
-password. A name-only change keeps the token valid.
+password. A name/email-only change keeps the token valid. An email conflict returns `409` with
+`{"error": "Email already taken"}`.
 
 ### Remove account
 
@@ -136,7 +145,7 @@ body. The deleted account can no longer log in.
 Account routes call the shared provider. Quiz routes use Ruben's Quiz model
 and its serializer; both paths use the same database and transaction.
 
-## User response
+## Public User response
 
 ```json
 {
@@ -146,7 +155,10 @@ and its serializer; both paths use the same database and transaction.
 }
 ```
 
-Do not include `auth`, `token`, or private user settings in this response.
+Public `/api/users/{id}` responses omit email. Authenticated `/api/auth/me` and
+registration/login responses add the owner's `email` (empty for older accounts
+without one). Neither response includes passwords, hashes, tokens, or private settings;
+only registration/login return a bearer token in the separate top-level `token` field.
 
 ## Quiz input
 
@@ -229,4 +241,4 @@ Use the same shape for all errors:
 | 401 | Invalid credentials, or missing/invalid bearer token |
 | 403 | Signed in, but not allowed to perform the action |
 | 404 | User or quiz not found (also used for private quizzes hidden from the caller) |
-| 409 | Username already taken, or account still owns quizzes |
+| 409 | Username/email already taken, or account still owns quizzes |

@@ -26,6 +26,7 @@ class User():
         self.user_id : int = 0
         self.name : str = "_invalid_"
         self.token : str = ''
+        self.email : str = ''
         self.time_created : int = 0
         self.settings : dict = {}
         self.authority : AuthorityEnum = AuthorityEnum.GUEST
@@ -37,6 +38,7 @@ class User():
             user = User()
             user.user_id = data['UserId']
             user.name = data['Name']
+            user.email = data['Email']
             user.time_created = data['TimeCreated']
             user.settings = data['Settings']
             user.authority = data['Authority']

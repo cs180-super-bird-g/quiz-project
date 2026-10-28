@@ -56,7 +56,7 @@ class DatabaseProvider:
     def list_public_quizzes(self):
         raise NotImplementedError
 
-    def update_account(self, user_id, name, password_hash, token):
+    def update_account(self, user_id, name, password_hash, token, email):
         raise NotImplementedError
 
     def set_user_token(self, user_id, token):
@@ -69,4 +69,7 @@ class DatabaseProvider:
         raise NotImplementedError
 
     def delete_quiz(self, quiz_id):
+        raise NotImplementedError
+
+    def get_user_by_email(self, email):
         raise NotImplementedError

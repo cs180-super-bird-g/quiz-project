@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account demo</title>
+  <style>
+    body { font-family: sans-serif; max-width: 28rem; margin: 2rem; }
+    label { display: block; margin: 1rem 0; }
+    input { display: block; box-sizing: border-box; width: 100%; margin-top: .25rem; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+  <script src="{{ url_for('static', filename='auth_demo.js') }}" defer></script>
+</head>
+<body>
+  <p id="status" role="status" aria-live="polite"></p>
+
+  <section id="login-view">
+    <h1>Login</h1>
+    <form id="login-form">
+      <label>Email <input id="login-email" name="email" type="email" autocomplete="username" required></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+      <button type="submit">Login</button>
+    </form>
+  </section>
+
+  <section id="account-view" hidden>
+    <h1>Current user</h1>
+    <pre id="user-debug"></pre>
+    <button id="edit-button" type="button">Edit details</button>
+    <button id="logout-button" type="button">Logout</button>
+  </section>
+
+  <section id="edit-view" hidden>
+    <h1>Edit details</h1>
+    <form id="edit-form">
+      <label>Name <input name="name" autocomplete="nickname" required></label>
+      <label>Email <input name="email" type="email" autocomplete="username" required></label>
+      <label>Current password <input name="current_password" type="password" autocomplete="current-password" required></label>
+      <label>New password (optional) <input name="password" type="password" autocomplete="new-password"></label>
+      <button type="submit">Save</button>
+      <button id="back-button" type="button">Back</button>
+    </form>
+  </section>
+</body>
+</html>

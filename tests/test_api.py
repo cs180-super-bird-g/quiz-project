@@ -49,7 +49,7 @@ class APITest(unittest.TestCase):
         """Register, log in, edit credentials, log out, and remove an account."""
         account = self.register()
         headers = self.headers(account['token'])
-        self.assertEqual(set(account['user']), {'id', 'name', 'time_created'})
+        self.assertEqual(set(account['user']), {'id', 'name', 'email', 'time_created'})
 
         # Secrets should be hashed in storage, and new accounts are normal users.
         with app.app_context():

@@ -36,6 +36,11 @@ class SqliteProvider(DatabaseProvider):
             # Existing databases from Ruben's branch predate bearer-token storage.
             if columns and 'Token' not in columns:
                 self.connection.execute("ALTER TABLE Users ADD COLUMN Token TEXT NOT NULL DEFAULT ''")
+            if columns and 'Email' not in columns:
+                self.connection.execute("ALTER TABLE Users ADD COLUMN Email TEXT NOT NULL DEFAULT ''")
+            self.connection.execute(
+                "CREATE UNIQUE INDEX IF NOT EXISTS users_email ON Users(Email COLLATE NOCASE) WHERE Email != ''"
+            )
             self.connection.execute(
                 'CREATE UNIQUE INDEX IF NOT EXISTS users_name ON Users(Name COLLATE NOCASE)'
             )
@@ -82,6 +87,11 @@ class SqliteProvider(DatabaseProvider):
             'SELECT * FROM Users WHERE Name = ? COLLATE NOCASE', (name,)
         ).fetchone())
 
+    def get_user_by_email(self, email):
+        return self.user_row(self.connection.execute(
+            "SELECT * FROM Users WHERE Email = ? COLLATE NOCASE AND Email != ''", (email,)
+        ).fetchone())
+
     def get_user_by_token(self, digest):
         return self.user_row(self.connection.execute(
             "SELECT * FROM Users WHERE Token = ? AND Token != ''", (digest,)
@@ -124,9 +134,9 @@ class SqliteProvider(DatabaseProvider):
             user_id = self.next_id('Users', 'UserId')
             self.connection.execute(
                 '''INSERT INTO Users
-                   (UserId, Name, PasswordHash, TimeCreated, Settings, Authority)
-                   VALUES (:UserId, :Name, :PasswordHash, :TimeCreated, :Settings, :Authority)''',
-                {**data, 'UserId': user_id},
+                   (UserId, Name, Email, PasswordHash, TimeCreated, Settings, Authority)
+                   VALUES (:UserId, :Name, :Email, :PasswordHash, :TimeCreated, :Settings, :Authority)''',
+                {'Email': '', **data, 'UserId': user_id},
             )
         return user_id
 
@@ -150,11 +160,11 @@ class SqliteProvider(DatabaseProvider):
                 {**values, 'UserId': user_id},
             )
 
-    def update_account(self, user_id, name, password_hash, token):
+    def update_account(self, user_id, name, password_hash, token, email):
         with self.transaction():
             self.connection.execute(
-                'UPDATE Users SET Name = ?, PasswordHash = ?, Token = ? WHERE UserId = ?',
-                (name, password_hash, token, user_id),
+                'UPDATE Users SET Name = ?, PasswordHash = ?, Token = ?, Email = ? WHERE UserId = ?',
+                (name, password_hash, token, email, user_id),
             )
 
     def set_user_token(self, user_id, token):

@@ -15,6 +15,7 @@ tables:
   - Users
       - UserId       (integer primary key)
       - Name         (text, required, unique case-insensitively)
+      - Email        (text; default empty for existing users; non-empty emails unique case-insensitively)
       - PasswordHash (text, salted bcrypt; existing scrypt hashes supported)
       - Token        (text, SHA-256 hash of bearer token; empty when logged out)
       - TimeCreated  (integer Unix timestamp)
@@ -53,7 +54,7 @@ rules:
   - HTTP quiz JSON uses quiz_id and top-level questions, not QuizData.
 
 compatibility:
-  - Existing Ruben databases gain Token plus username/token indexes on open.
+  - Existing databases gain missing Token/Email columns plus username/token/email indexes on open.
   - Existing duplicate case-insensitive names must be resolved first.
   - Old API schema requires migrate_api_database.py to a new destination file.
   - The migration leaves the old source database untouched; see readme.md.

@@ -3,9 +3,10 @@ import time
 import password
 
 
-def registerUser(username, plainPass, provider):
+def registerUser(username, plainPass, provider, email=''):
     user_id = provider.new_user_data({
         'Name': username,
+        'Email': email,
         'PasswordHash': password.hashPass(plainPass),
         'TimeCreated': int(time.time()),
         'Settings': '{}',
@@ -14,8 +15,9 @@ def registerUser(username, plainPass, provider):
     return provider.get_user_data(user_id)
 
 
-def loginUser(username, plainPass, provider):
-    user = provider.get_user_by_name(username)
+def loginUser(identifier, plainPass, provider, *, by_email=False):
+    user = (provider.get_user_by_email(identifier) if by_email
+            else provider.get_user_by_name(identifier))
     if user is None or not password.verifyPass(plainPass, user['PasswordHash']):
         return None
     return user
