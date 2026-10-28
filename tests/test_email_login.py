@@ -108,6 +108,10 @@ class EmailLoginTest(unittest.TestCase):
         self.assertIn(b'id="login-form"', page.data)
         self.assertIn(b'id="edit-form"', page.data)
         self.assertNotIn(PASSWORD.encode(), page.data)
+        self.assertIn(b'id="quiz-form"', page.data)
+        self.assertIn(b'id="quizzes-button"', page.data)
+        with self.client.get('/static/quiz_demo.js') as script:
+            self.assertEqual(script.status_code, 200)
         with self.client.get('/static/auth_demo.js') as script:
             self.assertEqual(script.status_code, 200)
 

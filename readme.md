@@ -100,8 +100,10 @@ python3 run_auth_demo.py
 Open http://127.0.0.1:5011/login. On a fresh demo database, use
 `demo@example.com` / `demo-password-123`.
 
-The page has only login, current-user debug details with Logout/Edit buttons,
-and an edit form with Save. It uses the real API, Andrew's password helpers,
+The page has login, current-user debug details with Logout/Edit buttons,
+and an edit form with Save. **Quiz API tests** opens plain create/load/edit/delete
+controls, public listings, counter calls, and JSON responses; visitors can browse
+from the login view too. It uses the real API, Andrew's password helpers,
 and Ruben's database provider. The separate `QuizSite/db/auth-demo.sqlite`
 persists edits; restarting does not reset your credentials.
 

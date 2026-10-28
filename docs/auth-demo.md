@@ -69,3 +69,42 @@ Existing databases gain an `Email` column on first access. Existing accounts
 without email can still log in through the API using `name`, then set their email
 with a password-confirmed PATCH. The demo login form itself accepts email only.
 Emails are unique case-insensitively; they are not verified by email delivery.
+
+## Quiz API test view
+
+From the logged-in view, click **Quiz API tests**. From Login, click **Browse
+quizzes without login** to test visitor access. Both use the same page and API
+helper; logged-in requests carry the existing bearer token.
+
+- **List public quizzes** calls `GET /api/quizzes`; click an item to load it.
+- **Quiz ID / Load quiz** calls `GET /api/quizzes/{id}`, including private quizzes
+  when logged in as their owner. There is no owner-list endpoint yet (#22).
+- **New quiz / Create quiz** sends `POST /api/quizzes` with title, description,
+  visibility, and the questions JSON array.
+- **Save quiz** sends `PATCH /api/quizzes/{id}`. The questions array replaces the
+  full list, so keep every question you want to retain.
+- **Delete quiz** asks for confirmation, then sends `DELETE /api/quizzes/{id}`.
+- **Record view / Record practice start** call the respective counter POST routes.
+- **API response** shows the returned quiz or counters. Errors appear above the view.
+
+Example questions field:
+
+```json
+[
+  {
+    "keyword": "choice",
+    "text": "What is 2 + 2?",
+    "options": [{"text": "4", "is_correct": true}]
+  }
+]
+```
+
+Visitors can read public/unlisted quizzes and record counters. Create requires
+login; edit/delete controls are available only to the owner. The server enforces
+these rules too. Back returns to the account or login view. Logout clears the
+loaded quiz and its debug data. After a reload, reopen the quiz view and use its
+ID to load a private/unlisted quiz.
+
+The UI code is in `QuizSite/static/quiz_demo.js`; it reuses `api()` and `run()`
+from `auth_demo.js`. All data comes from the existing API. There is no mock store
+or new database query in this UI.

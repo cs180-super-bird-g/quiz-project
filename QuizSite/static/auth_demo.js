@@ -10,7 +10,7 @@ const loginForm = document.querySelector("#login-form");
 const editForm = document.querySelector("#edit-form");
 
 function show(view) {
-  for (const name of ["login", "account", "edit"]) {
+  for (const name of ["login", "account", "edit", "quizzes"]) {
     document.querySelector(`#${name}-view`).hidden = name !== view;
   }
   if (view !== "edit") editForm.reset();
@@ -21,6 +21,7 @@ function clearSession() {
   token = null;
   user = null;
   sessionStorage.removeItem(tokenKey);
+  clearQuizDemo();
   document.querySelector("#user-debug").textContent = "";
   loginForm.reset();
   editForm.reset();
