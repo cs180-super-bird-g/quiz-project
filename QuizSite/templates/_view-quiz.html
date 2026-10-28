@@ -1,0 +1,59 @@
+{% extends "_base.html" %}
+{% block title %}view-quiz{% endblock %}
+{% block content %}
+<script src={{ url_for('static', filename='correctAnswer.js') }} defer></script>
+<!-- light blue background -->
+<div id="view-quiz" style="background-color: #E1E7F3; width: 100%; height: 100%; position: fixed; top: 0; left: 0; display: flex; justify-content: flex-end; align-items: flex-end;">
+	<div id="quiz-container">
+		<!-- top of the quiz -->
+		<div style="margin-left:5em; flex-direction: row; display: flex; width: 90%;">
+			<!-- top left info -->
+			<div style="flex-direction: column; display: flex; align-items: flex-start;">
+				<h1 style="font-size: 40px;">{{quiz.title}}</h1>
+				<p>Made By: {{owner.name}} </p>
+				<button id="correct-answer-toggle" class="buttonPadding" onclick="toggleCorrectAnswer()">Show Correct Answer</button>
+			</div>
+			<div style="flex-direction: column; display: flex; margin: auto;">
+				<h3>ID: {{quiz.quiz_id}} </h3>
+				<h3>Date Posted:<br> {{quiz.time_created}} </h3>
+			</div>
+
+			<!-- actions doable to quiz -->
+			<div style="flex-direction: row; display: flex; align-self:flex-end; margin-left: auto;">
+				{% if user.user_id == owner.user_id %}
+					<a href="{{ url_for('home') }}" style="position: relative; display: inline-block;">
+						<p id="bookmark-text">Edit</p>
+						<image src="{{ url_for('static', filename='bookmark.svg') }}" id="bookmark"></image>
+					</a>
+				{% endif %}
+				{% if user.authority > 0 %}
+					<a href="{{ url_for('home') }}" style="position: relative; display: inline-block;">
+						<p id="bookmark-text">Host</p>
+						<image src="{{ url_for('static', filename='bookmark.svg') }}" id="bookmark"></image>
+					</a>
+				{% endif %}
+				<a href="{{ url_for('home') }}" style="position: relative; display: inline-block;">
+					<p id="bookmark-text">Practice</p>
+					<image src="{{ url_for('static', filename='bookmark.svg') }}" id="bookmark"></image>
+				</a>
+			</div>
+		</div>
+
+		<!-- loop for question/answer layout -->
+		<div style="flex-direction: column; display: flex; width: 75%; margin-top: 2em; margin-bottom: 2em; align-items: center;">
+		{% for question in quiz.questions %}
+			<div style="flex-direction: column; display: flex; width:100%; margin-bottom: 2em;">
+				<p style="font-size: 30px; margin: 0%">Question {{loop.index}}:</p>
+				<p style="font-size: 30px; margin-left:2em;">{{question.text}} </p>
+
+				<div style="display:grid; grid-template-columns: auto auto; gap: 25px; margin:2em;">
+					{% for option in question.options %}
+						<p class="quiz-answer-text" data-is-correct='{{option.is_correct | tojson}}'>{{loop.index}}. {{option.text}} </p> 
+					{% endfor %}
+				</div>
+			</div>
+		{% endfor %}
+		</div>
+	</div>
+</div>
+{% endblock %}
