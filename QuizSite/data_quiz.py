@@ -61,7 +61,7 @@ class Quiz():
             quiz.visibility = data['Visibility']
             quiz.views = data['Views']
             quiz.practice_plays = data['PracticePlays']
-            # TODO: Parse QuizData to questions list
+            quiz.load_quizdata(data['QuizData'])
             return quiz
         except ValueError:
             return None
@@ -113,8 +113,8 @@ class Quiz():
         data['Visibility'] = int(q.visibility)
         data['Views'] = q.views
         data['PracticePlays'] = q.practice_plays
-        # TODO: serialize question list and add
-        data['QuizData'] = '_'
+        
+        data['QuizData'] = json.dumps(q.get_quizdata())
 
         q.quiz_id = db.provider.new_quiz_data(data)
         return q
@@ -128,6 +128,20 @@ class Quiz():
         """Validates that the given description is valid for a Quiz"""
         # TODO: Do
         return True
+    def load_quizdata(self, data : dict):
+        """Parses the QuizData dict and fills in appropriate values.
+           Used to retrieve question data from the DB"""
+        questions = data['questions']
+        for question in questions:
+            self.questions.append(Question.from_json(json.dumps(question)))
+    def get_quizdata(self) -> dict:
+        """Returns the QuizData dict used to store quiz configuration in the DB. """
+        data = {}
+        data['questions'] = []
+        for question in self.questions:
+            data['questions'].append(question.to_dict())
+
+        return data
     def to_json(self) -> str:
         """Returns a json serialization of the quiz.""" 
         d = {}
@@ -160,7 +174,7 @@ class Quiz():
         d['Visibility'] = self.visibility
         d['Views'] = self.views
         d['PracticePlays'] = self.practice_plays
-        # TODO: serialize question list and add
-        d['QuizData'] = '_'
+
+        d['QuizData'] = json.dumps(self.get_quizdata())
 
         db.provider.update_quiz_data(self.quiz_id, d)

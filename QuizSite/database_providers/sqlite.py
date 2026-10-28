@@ -78,7 +78,8 @@ class SqliteProvider(DatabaseProvider):
             Description = :Description,
             OwnerId = :OwnerId,
             TimeUpdated = :TimeUpdated,
-            Visibility = :Visibility
+            Visibility = :Visibility,
+            QuizData = :QuizData
         WHERE QuizId = :QuizId;
         """
         values['QuizId'] = quiz_id
