@@ -46,6 +46,10 @@
 				<p style="font-size: 30px; margin: 0%">Question {{loop.index}}:</p>
 				<p style="font-size: 30px; margin-left:2em;">{{question.text}} </p>
 
+				<!-- fill in the blank correct answer -->
+				<p class="fill-in-the-blank hide" data-question-type='{{question}}'>{{question.answers}}</p>
+
+				<!-- options in 2x2 format -->
 				<div style="display:grid; grid-template-columns: auto auto; gap: 25px; margin:2em;">
 					{% for option in question.options %}
 						<p class="quiz-answer-text" data-is-correct='{{option.is_correct | tojson}}'>{{loop.index}}. {{option.text}} </p> 

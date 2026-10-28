@@ -96,9 +96,13 @@ body
 	width: 100%;
 }
 
-.quiz-answer-text.blank {
+.fill-in-the-blank {
 	font-size: 25px;
 	text-align: center;
+}
+
+.fill-in-the-blank.hide {
+	display: none;
 }
 
 #bookmark {
