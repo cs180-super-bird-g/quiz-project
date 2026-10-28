@@ -8,27 +8,27 @@ enum:
       - UNLISTED ; can be linked to but does not appear in searches
       - PUBLIC   ; fully public
 tables: 
-  - users
+  - Users 
     ; Stores information needed on user accounts
-      - id             ( int <unique> )
-      - token          ( string ) ; API token? (TBD)
-      - name           ( string )
-      - auth           ( ? )      ; Password/password hash/exact method TBD
-      - time_created   ( int )
-      - settings       ( json )
+      - UserId         ( int <unique> )
+      - Token          ( string ) ; API token? (TBD)
+      - Name           ( string )
+      - PasswordHash   ( ? )      ; Password/password hash/exact method TBD
+      - TimeCreated    ( int )
+      - Settings       ( json )
         schema: <TBD>  
-      - authority      ( authority_enum )
-  - quizzes
-      - id             ( int <unique> )
-      - title          ( string )
-      - description    ( string )
-      - owner_id       ( int [user:id] )
-      - time_created   ( int )
-      - time_updated   ( int )
-      - visibility     ( visibility_enum )
-      - views          ( int )
-      - practice_plays ( int )
-      - quiz_data      ( json )
+      - Authority      ( authority_enum )
+  - Quizes 
+      - QuizId         ( int <unique> )
+      - Title          ( string )
+      - Description    ( string )
+      - OwnerId        ( int [user:id] )
+      - TimeCreated    ( int )
+      - TimeUpdated    ( int )
+      - Visibility     ( visibility_enum )
+      - Views          ( int )
+      - PracticePlays  ( int )
+      - QuizData       ( json )
         schema:
           {
             questions = [
