@@ -1,29 +1,21 @@
-"""Andrew's registration and login helpers adapted to the API's SQLite schema.
-
-The caller owns the transaction and handles HTTP responses and bearer tokens.
-"""
-
+"""Andrew's login helpers using Ruben's shared database provider."""
 import time
-
 import password
 
 
-def registerUser(username, plainPass, connection):
-    password_hash = password.hashPass(plainPass)
-    cursor = connection.execute(
-        '''INSERT INTO users (name, auth, time_created, authority)
-           VALUES (?, ?, ?, 1)''',
-        (username, password_hash, int(time.time())),
-    )
-    return connection.execute(
-        'SELECT * FROM users WHERE id = ?', (cursor.lastrowid,)
-    ).fetchone()
+def registerUser(username, plainPass, provider):
+    user_id = provider.new_user_data({
+        'Name': username,
+        'PasswordHash': password.hashPass(plainPass),
+        'TimeCreated': int(time.time()),
+        'Settings': '{}',
+        'Authority': 1,
+    })
+    return provider.get_user_data(user_id)
 
 
-def loginUser(username, plainPass, connection):
-    user = connection.execute(
-        'SELECT * FROM users WHERE name = ?', (username,)
-    ).fetchone()
-    if user is None or not password.verifyPass(plainPass, user['auth']):
+def loginUser(username, plainPass, provider):
+    user = provider.get_user_by_name(username)
+    if user is None or not password.verifyPass(plainPass, user['PasswordHash']):
         return None
     return user

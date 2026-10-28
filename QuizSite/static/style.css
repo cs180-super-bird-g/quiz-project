@@ -2,3 +2,61 @@ body
 {
 	background-color: #ffffff;
 }
+
+#navbar-container {
+	background-color: #4967C8;
+	width: 25%;
+	height: 100%;
+	position: fixed;
+	left: 0;
+	top: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	padding-right: 1em;
+	z-index: 1;
+}
+
+#navbar-container.hide {
+	background-color: #4967C8;
+	width: 5%;
+	height: 100%;
+	position: fixed;
+	left: 0;
+	top: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding-right: 0em;
+	z-index: 1;
+}
+
+#navbar-toggle {
+	display: flex;
+	position: relative;
+	color: #ffffff;
+	background-color: #4967C8;
+	border: none;
+	font-size: 2em;
+	margin-top: 0.5em;
+	z-index: 2;
+}
+
+#navbar-menu {
+	display: flex;
+	flex-direction: column;
+	align-self: center;
+	gap: 3em;
+	text-align: center;
+}
+
+#navbar-menu.hide {
+	display: none;
+}
+
+.buttonPadding {
+	padding-left: 2em;
+	padding-right: 2em;
+	padding-top: 0.5em;
+	padding-bottom: 0.5em;
+}

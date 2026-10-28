@@ -1,0 +1,17 @@
+CREATE TABLE IF NOT EXISTS Quizes (
+    QuizId INTEGER PRIMARY KEY AUTOINCREMENT,
+    Title TEXT NOT NULL,
+    Description TEXT NOT NULL DEFAULT '',
+    OwnerId INTEGER NOT NULL REFERENCES Users(UserId) ON DELETE RESTRICT,
+    TimeCreated INTEGER NOT NULL,
+    TimeUpdated INTEGER NOT NULL,
+    Visibility INTEGER NOT NULL DEFAULT 0 CHECK (Visibility IN (0, 1, 2)),
+    Views INTEGER NOT NULL DEFAULT 0,
+    PracticePlays INTEGER NOT NULL DEFAULT 0,
+    QuizData TEXT NOT NULL DEFAULT '{"questions": []}'
+);
+CREATE TABLE IF NOT EXISTS tag_map (
+    tag TEXT NOT NULL,
+    quiz_id INTEGER NOT NULL REFERENCES Quizes(QuizId) ON DELETE CASCADE,
+    PRIMARY KEY (tag, quiz_id)
+);

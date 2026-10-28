@@ -3,7 +3,7 @@ from functools import wraps
 
 from flask import request
 
-from database import get_db
+from database_functions import get_provider
 
 
 class APIError(Exception):
@@ -28,8 +28,6 @@ def transaction(route):
     """Serialize writes, including authentication checks, and roll back failures."""
     @wraps(route)
     def wrapped(*args, **kwargs):
-        db = get_db()
-        with db:
-            db.execute('BEGIN IMMEDIATE')
+        with get_provider().transaction():
             return route(*args, **kwargs)
     return wrapped

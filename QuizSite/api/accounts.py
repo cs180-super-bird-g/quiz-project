@@ -13,23 +13,13 @@ from .auth import (
 )
 from .common import APIError, read_body, transaction
 from .validation import validate_name
-from database import get_db
+from database_functions import get_provider
 
 accounts = Blueprint('accounts', __name__, url_prefix='/api')
 
 
 def public_user(user):
-    return {field: user[field] for field in ('id', 'name', 'time_created')}
-
-
-def execute_account_write(db, sql, parameters):
-    """Translate a duplicate username into the API's conflict response."""
-    try:
-        return db.execute(sql, parameters)
-    except sqlite3.IntegrityError as error:
-        if 'users.name' in str(error):
-            raise APIError('Username already taken', 409) from None
-        raise
+    return {'id': user['UserId'], 'name': user['Name'], 'time_created': user['TimeCreated']}
 
 
 @accounts.post('/auth/register')
@@ -38,16 +28,16 @@ def register():
     body = read_body({'name', 'password'}, {'name', 'password'})
     name = validate_name(body['name'])
     validate_password(body['password'])
-    db = get_db()
+    provider = get_provider()
     try:
-        user = login_service.registerUser(name, body['password'], db)
+        user = login_service.registerUser(name, body['password'], provider)
     except sqlite3.IntegrityError as error:
-        if 'users.name' in str(error):
+        if 'users.name' in str(error).lower():
             raise APIError('Username already taken', 409) from None
         raise
 
     token, digest = new_token()
-    db.execute('UPDATE users SET token = ? WHERE id = ?', (digest, user['id']))
+    provider.set_user_token(user['UserId'], digest)
     return jsonify(token=token, token_type='Bearer', user=public_user(user)), 201
 
 
@@ -59,12 +49,12 @@ def login():
         raise APIError('Name must be a non-empty string')
     if not isinstance(body['password'], str) or not body['password']:
         raise APIError('Password must be a non-empty string')
-    db = get_db()
-    user = login_service.loginUser(body['name'].strip(), body['password'], db)
+    provider = get_provider()
+    user = login_service.loginUser(body['name'].strip(), body['password'], provider)
     if user is None:
         raise APIError('Invalid name or password', 401)
     token, digest = new_token()
-    db.execute('UPDATE users SET token = ? WHERE id = ?', (digest, user['id']))
+    provider.set_user_token(user['UserId'], digest)
     return jsonify(token=token, token_type='Bearer', user=public_user(user))
 
 
@@ -81,19 +71,20 @@ def edit_account():
     if not {'name', 'password'} & body.keys():
         raise APIError('Provide a name or password to change')
     require_current_password(user, body)
-    name = validate_name(body['name']) if 'name' in body else user['name']
-    password_hash = user['auth']
-    digest = user['token']
+    name = validate_name(body['name']) if 'name' in body else user['Name']
+    password_hash = user['PasswordHash']
+    digest = user['Token']
     if 'password' in body:
         password_hash = hash_password(body['password'])
         digest = ''  # A password change requires a new login.
-    db = get_db()
-    execute_account_write(
-        db,
-        'UPDATE users SET name = ?, auth = ?, token = ? WHERE id = ?',
-        (name, password_hash, digest, user['id']),
-    )
-    updated = db.execute('SELECT * FROM users WHERE id = ?', (user['id'],)).fetchone()
+    provider = get_provider()
+    try:
+        provider.update_account(user['UserId'], name, password_hash, digest)
+    except sqlite3.IntegrityError as error:
+        if 'users.name' in str(error).lower():
+            raise APIError('Username already taken', 409) from None
+        raise
+    updated = provider.get_user_data(user['UserId'])
     return jsonify(public_user(updated))
 
 
@@ -103,13 +94,10 @@ def remove_account():
     user = current_user()
     body = read_body({'current_password'}, {'current_password'})
     require_current_password(user, body)
-    db = get_db()
-    owned_quiz = db.execute(
-        'SELECT 1 FROM quizzes WHERE owner_id = ? LIMIT 1', (user['id'],)
-    ).fetchone()
-    if owned_quiz is not None:
+    provider = get_provider()
+    if provider.user_has_quizzes(user['UserId']):
         raise APIError('Delete your quizzes before removing your account', 409)
-    db.execute('DELETE FROM users WHERE id = ?', (user['id'],))
+    provider.delete_user(user['UserId'])
     return '', 204
 
 
@@ -117,13 +105,14 @@ def remove_account():
 @transaction
 def logout():
     user = current_user()
-    get_db().execute('UPDATE users SET token = ? WHERE id = ?', ('', user['id']))
+    get_provider().set_user_token(user['UserId'], '')
     return '', 204
 
 
 @accounts.get('/users/<int:user_id>')
 def get_user(user_id):
-    user = get_db().execute('SELECT * FROM users WHERE id = ?', (user_id,)).fetchone()
-    if user is None:
-        raise APIError('User not found', 404)
+    try:
+        user = get_provider().get_user_data(user_id)
+    except ValueError:
+        raise APIError('User not found', 404) from None
     return jsonify(public_user(user))

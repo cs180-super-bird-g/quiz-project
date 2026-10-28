@@ -1,4 +1,8 @@
+import json
+import re
+import login as login_service
 from data_common import *
+import database_functions as db
 
 class User():
     user_id      : int
@@ -28,12 +32,40 @@ class User():
     @staticmethod
     def from_id(user_id : int) -> 'User | None':
         """Returns the User entry with the given id, or none if none is found"""
-        return User()
+        try:
+            data = db.provider.get_user_data(user_id)
+            user = User()
+            user.user_id = data['UserId']
+            user.name = data['Name']
+            user.time_created = data['TimeCreated']
+            user.settings = data['Settings']
+            user.authority = data['Authority']
+            return user
+        except ValueError:
+            return None
     @staticmethod
-    def new_user(name : str) -> 'User':
-        """Creates a new user with the given name."""
-        return User()
+    def new_user(name : str, password : str) -> 'User':
+        """Create a login-capable account through the shared password/provider path."""
+        if not User.is_name_valid(name):
+            raise ValueError('Invalid username')
+        if not isinstance(password, str) or not 15 <= len(password) <= 128:
+            raise ValueError('Password must be 15-128 characters')
+        data = login_service.registerUser(name.strip(), password, db.provider)
+        return User.from_id(data['UserId'])
+
     @staticmethod
     def is_name_valid(name : str) -> bool:
-        """Validates that the given name is valid for a User"""
-        return False
+        return isinstance(name, str) and re.fullmatch(r'[A-Za-z0-9_]{3,30}', name.strip()) is not None
+
+    def update_record(self):
+        """Updates the database record of the User entry with the calling object's data.
+           Does not update password or auth data."""
+        # update record
+        d = {}
+        d['Name'] = self.name
+        d['TimeCreated'] = self.time_created
+        d['Settings'] = json.dumps(self.settings)
+        d['Authority'] = int(self.authority)
+        d['TimeCreated'] = self.time_created
+
+        db.provider.update_user_data(self.user_id, d)

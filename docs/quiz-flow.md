@@ -17,7 +17,7 @@ and [API schema](api-schema.md) for complete field definitions.
 | Edit/remove a private quiz | `401` | `404` | Yes |
 
 Visibility values are `0` = private, `1` = unlisted, and `2` = public.
-An ID in these examples, such as `12`, is the quiz's `id`, not a user ID.
+An ID in these examples, such as `12`, is the quiz's `quiz_id`, not a user ID.
 
 ## Logged-out browsing
 
@@ -28,15 +28,15 @@ GET /api/quizzes
 ```
 
 2. On `200`, render the returned array of quiz summaries. An empty array is valid.
-   Each summary contains `id`, `title`, `description`, `owner_id`, timestamps,
-   visibility, and counters. It does not include `quiz_data`.
-3. When a user selects a quiz, use its `id` to load the full quiz:
+   Each summary contains `quiz_id`, `title`, `description`, `owner_id`, timestamps,
+   visibility, and counters. It does not include `questions`.
+3. When a user selects a quiz, use its `quiz_id` to load the full quiz:
 
 ```http
 GET /api/quizzes/12
 ```
 
-4. On `200`, render `quiz_data.questions`. An unlisted quiz can be opened directly
+4. On `200`, render `questions`. An unlisted quiz can be opened directly
    by a known ID, even though it is absent from the public list.
 5. On `404`, show that the quiz is unavailable. The same response is used for
    missing quizzes and private quizzes the visitor cannot access.
@@ -78,27 +78,31 @@ Content-Type: application/json
   "title": "Quick math",
   "description": "One practice question",
   "visibility": 0,
-  "quiz_data": {
-    "questions": [
-      {
-        "type": "choice",
-        "text": "What is 2 + 2?",
-        "choices": [
-          {"text": "4", "is_correct": true},
-          {"text": "5", "is_correct": false}
-        ]
-      }
-    ]
-  }
+  "questions": [
+    {
+      "text": "What is 2 + 2?",
+      "keyword": "choice",
+      "options": [
+        {
+          "text": "4",
+          "is_correct": true
+        },
+        {
+          "text": "5",
+          "is_correct": false
+        }
+      ]
+    }
+  ]
 }
 ```
 
-3. On `201`, use the returned Quiz object as the saved version. Keep its `id`
+3. On `201`, use the returned Quiz object as the saved version. Keep its `quiz_id`
    for subsequent reads, edits, and removal. No follow-up GET is required.
 4. Navigate to the quiz detail/editor using that ID.
 
 Only `title` is required. Omitted description defaults to `""`, visibility to
-private, and question data to `{"questions": []}`. The server sets `owner_id`
+private, and questions to `[]`. The server sets `owner_id`
 from the token. Do not send IDs, ownership, timestamps, or counters in the body.
 
 ## Edit or publish a quiz
@@ -112,7 +116,10 @@ PATCH /api/quizzes/12
 Authorization: Bearer <token>
 Content-Type: application/json
 
-{"title": "Updated math quiz", "visibility": 2}
+{
+  "title": "Updated math quiz",
+  "visibility": 2
+}
 ```
 
 4. On `200`, replace the client copy with the returned Quiz object.
@@ -121,12 +128,13 @@ Content-Type: application/json
 Use `1` for link-only access or `0` to make it private again. There is no separate
 publish endpoint. Omitted fields keep their values. An empty PATCH is invalid.
 
-To edit questions, include `quiz_data` with the **complete replacement** question
-list. Sending only one edited question would remove the other questions.
+To edit questions, include the **complete replacement** `questions` array. Sending only one edited question would remove the other questions.
 For example, to intentionally clear all questions:
 
 ```json
-{"quiz_data": {"questions": []}}
+{
+  "questions": []
+}
 ```
 
 ## Remove a quiz

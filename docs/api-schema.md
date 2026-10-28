@@ -1,9 +1,9 @@
 # Simple API schema
 
 `QuizSite/api/__init__.py` registers the account and quiz routes from `api/accounts.py`
-and `api/quizzes.py`. They use the `users` and `quizzes` structure described in
+and `api/quizzes.py`. They use the `Users` and `Quizes` structure described in
 `database-schema.txt`. SQLite connections are managed in `QuizSite/database.py`;
-table definitions are in `QuizSite/schema.sql`.
+table definitions are in `sql-def/users.sql` and `sql-def/quizes.sql`.
 
 All routes start with `/api`. Request and response bodies use JSON.
 IDs are positive integers. Timestamps are Unix timestamps.
@@ -18,7 +18,7 @@ IDs are positive integers. Timestamps are Unix timestamps.
 | PATCH | `/api/quizzes/{id}` | Fields to change from Quiz input | `200` Updated Quiz |
 | DELETE | `/api/quizzes/{id}` | None | `204` No body |
 
-Quiz summaries contain all Quiz fields except `quiz_data`.
+Quiz summaries contain all Quiz fields except `questions`.
 Private quizzes are visible only to their owner. Unlisted quizzes can be
 accessed by ID but do not appear in the public list.
 Creating a quiz requires a signed-in user; editing or deleting requires its owner.
@@ -119,8 +119,8 @@ body. The deleted account can no longer log in.
   `{"error": "Invalid name or password"}` for both unknown names and wrong passwords.
 - Generate an opaque token from at least 32 cryptographically random bytes.
   Return the raw token only when registering or logging in.
-- Use the existing `users.auth` field for a salted password hash and
-  `users.token` for a hash of the token. Never store plaintext passwords or tokens.
+- Use the existing `Users.PasswordHash` field for a salted password hash and
+  `Users.Token` for a hash of the token. Never store plaintext passwords or tokens.
   Password hashing must use a password-hashing function, not a plain SHA hash.
 - One active token per user: successful login replaces the previous token.
   Logout clears the stored token hash, immediately invalidating that token.
@@ -133,8 +133,8 @@ body. The deleted account can no longer log in.
 - Use HTTPS outside local development. Do not put tokens in URLs or logs.
   Authentication responses use `Cache-Control: no-store`.
 
-The API uses the documented database fields. The older Python model classes
-still have placeholder methods; the routes use SQLite rows directly.
+Account routes call the shared provider. Quiz routes use Ruben's Quiz model
+and its serializer; both paths use the same database and transaction.
 
 ## User response
 
@@ -155,61 +155,41 @@ Do not include `auth`, `token`, or private user settings in this response.
   "title": "Quick math",
   "description": "Two practice questions",
   "visibility": 0,
-  "quiz_data": {
-    "questions": [
-      {
-        "type": "choice",
-        "text": "What is 2 + 2?",
-        "choices": [
-          { "text": "4", "is_correct": true },
-          { "text": "5", "is_correct": false }
-        ]
-      },
-      {
-        "type": "response",
-        "text": "What is 3 + 3?",
-        "answers": ["^6$"]
-      }
-    ]
-  }
+  "questions": [
+    {
+      "keyword": "choice",
+      "text": "What is 2 + 2?",
+      "options": [
+        {"text": "4", "is_correct": true},
+        {"text": "5", "is_correct": false}
+      ],
+      "time": 30,
+      "value": 5
+    },
+    {"keyword": "response", "text": "What is 3 + 3?", "answers": ["^6$"]}
+  ]
 }
 ```
 
-- `title`: required non-empty string when creating.
+- `title`: required non-empty string on creation.
 - `description`: string; defaults to `""`.
-- `visibility`: existing enum values `0` = private, `1` = unlisted, `2` = public;
-  defaults to `0`.
-- `quiz_data`: object containing a `questions` array; defaults to
-  `{"questions": []}`.
-- Each question needs `type` and `text`. A `choice` question needs `choices`
-  (objects with `text` and boolean `is_correct`); a `response` question needs
-  `answers` (valid regex strings). Question text must be non-empty, and each
-  question needs at least one choice or answer. Reject unknown question fields.
-  Optional `time` and `value` are positive integers.
-- For PATCH, omitted fields stay unchanged. Sending `quiz_data` replaces the
-  entire question list. Require at least one editable field and validate all
-  changes before saving. If supplied, `title` must remain non-empty.
-- The server sets `id`, `owner_id`, timestamps, `views`, and `practice_plays`.
-  Clients cannot set these fields. Reject unknown input fields.
-
-### Create, edit, and remove a quiz
-
-- Create: `POST /api/quizzes` with Quiz input; return the saved Quiz with `201`.
-- Edit: `PATCH /api/quizzes/{id}` with only the fields to change, for example
-  `{"title": "Updated math quiz"}`; return the saved Quiz with `200`.
-- Remove: `DELETE /api/quizzes/{id}` with no body; delete the quiz and any
-  existing `tag_map` entries for it, then return `204` with no body.
-
-All three require a bearer token. Only the owner can edit or remove a quiz.
-Return `404` for a missing quiz or a private quiz hidden from the caller;
-return `403` when a visible quiz belongs to someone else. Removing a quiz
-does not remove its owner. A later request for the removed quiz returns `404`.
+- `visibility`: integer `0` = private, `1` = unlisted, `2` = public; defaults to `0`.
+- `questions`: array; defaults to `[]`. A PATCH replaces the whole array.
+- Questions need `keyword` and non-empty `text`. Choice questions need a non-empty
+  `options` array with string `text` and boolean `is_correct`. Response questions
+  need a non-empty `answers` array of valid regex strings.
+- Optional question `time` and `value` must be positive integers and survive
+  model/API serialization.
+- A PATCH must contain at least one editable field. Omitted fields stay unchanged.
+- Reject unknown fields. Clients cannot set IDs, ownership, timestamps, or counters.
+- Create returns `201` with the saved Quiz. Edit returns `200` with the saved Quiz.
+  Delete returns `204` without a body and removes associated tag entries.
 
 ## Quiz response
 
 ```json
 {
-  "id": 1,
+  "quiz_id": 1,
   "title": "Quick math",
   "description": "A new quiz",
   "owner_id": 1,
@@ -218,17 +198,22 @@ does not remove its owner. A later request for the removed quiz returns `404`.
   "visibility": 0,
   "views": 0,
   "practice_plays": 0,
-  "quiz_data": { "questions": [] }
+  "questions": []
 }
 ```
 
-This is a quiz-content API for editing and practice; question data includes
-answers. A scored game would need a separate response that hides answers.
+This is the same format produced by `Quiz.to_json()` and accepted by
+`Quiz.from_json()`. Store `quiz_id` for later API calls. User responses still use
+`id`. The database stores questions inside `Quizes.QuizData`, but the HTTP API
+exposes them as top-level `questions`.
 
-The JSON field `id` maps to `User.user_id` or `Quiz.quiz_id` in Python.
-`quiz_data.questions` maps to `Quiz.questions`; question `type` maps to
-`Question.keyword`, and `choices` maps to `ChoiceQuestion.options`.
-These are API field mappings, not database changes.
+The previous API quiz keys `id`, `quiz_data`, question `type`, and `choices` have
+been replaced by `quiz_id`, `questions`, `keyword`, and `options`. Old request
+keys are rejected; update callers rather than sending both formats.
+
+Question responses include correct answers. There is no secure scoring or play
+submission endpoint yet. Public listings omit questions, and reads do not
+currently increment view/practice counters.
 
 ## Errors
 

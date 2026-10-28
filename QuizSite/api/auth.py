@@ -6,7 +6,7 @@ from flask import request
 import password as password_service
 
 from .common import APIError
-from database import get_db
+from database_functions import get_provider
 
 
 def validate_password(password):
@@ -47,15 +47,12 @@ def bearer_token_hash():
 def current_user(required=True):
     if not required and not request.headers.get('Authorization'):
         return None
-    user = get_db().execute(
-        'SELECT * FROM users WHERE token = ? AND token != ?',
-        (bearer_token_hash(), ''),
-    ).fetchone()
+    user = get_provider().get_user_by_token(bearer_token_hash())
     if user is None:
         raise APIError('Invalid or missing token', 401)
     return user
 
 
 def require_current_password(user, body):
-    if not verify_password(user['auth'], body['current_password']):
+    if not verify_password(user['PasswordHash'], body['current_password']):
         raise APIError('Invalid current password', 401)

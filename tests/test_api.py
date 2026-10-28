@@ -54,10 +54,10 @@ class APITest(unittest.TestCase):
         # Secrets should be hashed in storage, and new accounts are normal users.
         with app.app_context():
             row = get_db().execute('SELECT * FROM users').fetchone()
-            self.assertNotEqual(row['auth'], PASSWORD)
-            self.assertTrue(row['auth'].startswith('$2b$'))
-            self.assertNotEqual(row['token'], account['token'])
-            self.assertEqual(row['authority'], 1)
+            self.assertNotEqual(row['PasswordHash'], PASSWORD)
+            self.assertTrue(row['PasswordHash'].startswith('$2b$'))
+            self.assertNotEqual(row['Token'], account['token'])
+            self.assertEqual(row['Authority'], 1)
 
         # Whitespace and capitalization cannot bypass username uniqueness.
         duplicate = self.client.post(
@@ -153,9 +153,9 @@ class APITest(unittest.TestCase):
         questions = {
             'questions': [
                 {
-                    'type': 'choice',
+                    'keyword': 'choice',
                     'text': '2+2?',
-                    'choices': [{'text': '4', 'is_correct': True}],
+                    'options': [{'text': '4', 'is_correct': True}],
                 },
             ],
         }
@@ -164,14 +164,14 @@ class APITest(unittest.TestCase):
         created = self.client.post(
             '/api/quizzes',
             headers=owner_headers,
-            json={'title': 'Math', 'quiz_data': questions},
+            json={'title': 'Math', **questions},
         )
         self.assertEqual(created.status_code, 201, created.json)
 
         quiz = created.json
-        path = f"/api/quizzes/{quiz['id']}"
+        path = f"/api/quizzes/{quiz['quiz_id']}"
         self.assertEqual(quiz['owner_id'], owner['user']['id'])
-        self.assertEqual(quiz['quiz_data'], questions)
+        self.assertEqual(quiz['questions'], questions['questions'])
 
         # Private quizzes are hidden from everyone except their owner.
         visitor_view = self.client.get(path)
@@ -204,7 +204,7 @@ class APITest(unittest.TestCase):
                     json={'visibility': visibility},
                 )
                 self.assertEqual(edited.status_code, 200)
-                self.assertEqual(edited.json['quiz_data'], questions)
+                self.assertEqual(edited.json['questions'], questions['questions'])
 
                 visitor_view = self.client.get(path)
                 self.assertEqual(visitor_view.status_code, 200)
@@ -222,7 +222,7 @@ class APITest(unittest.TestCase):
                 expected_count = 1 if visibility == 2 else 0
                 self.assertEqual(len(listing), expected_count)
                 if listing:
-                    self.assertNotIn('quiz_data', listing[0])
+                    self.assertNotIn('questions', listing[0])
 
         # Add a tag directly because there is no tag API yet.
         with app.app_context():
@@ -230,7 +230,7 @@ class APITest(unittest.TestCase):
             with db:
                 db.execute(
                     'INSERT INTO tag_map VALUES (?, ?)',
-                    ('math', quiz['id']),
+                    ('math', quiz['quiz_id']),
                 )
 
         # Deleting the quiz must also remove its tag entries.
@@ -318,11 +318,9 @@ class APITest(unittest.TestCase):
             {'title': 'Math', 'owner_id': 2},
             {
                 'title': 'Math',
-                'quiz_data': {
-                    'questions': [
-                        {'type': 'response', 'text': 'Q', 'answers': ['[']},
-                    ],
-                },
+                'questions': [
+                    {'keyword': 'response', 'text': 'Q', 'answers': ['[']},
+                ],
             },
         ]
         for body in invalid_quizzes:
@@ -336,7 +334,7 @@ class APITest(unittest.TestCase):
 
         # None of the rejected requests should leave a quiz in the database.
         with app.app_context():
-            quiz_count = get_db().execute('SELECT count(*) FROM quizzes').fetchone()[0]
+            quiz_count = get_db().execute('SELECT count(*) FROM Quizes').fetchone()[0]
             self.assertEqual(quiz_count, 0)
 
         anonymous_create = self.client.post('/api/quizzes', json={'title': 'Math'})
@@ -352,7 +350,7 @@ class APITest(unittest.TestCase):
             db = get_db()
             with db:
                 db.execute(
-                    'UPDATE users SET auth = ? WHERE id = ?',
+                    'UPDATE Users SET PasswordHash = ? WHERE UserId = ?',
                     (generate_password_hash(legacy_password, method='scrypt'),
                      account['user']['id']),
                 )
@@ -374,7 +372,7 @@ class APITest(unittest.TestCase):
             self.client.get('/api/auth/me', headers=headers).status_code, 401
         )
         with app.app_context():
-            stored = get_db().execute('SELECT auth FROM users').fetchone()['auth']
+            stored = get_db().execute('SELECT PasswordHash FROM Users').fetchone()['PasswordHash']
             self.assertTrue(stored.startswith('$2b$'))
 
         login = self.client.post(
