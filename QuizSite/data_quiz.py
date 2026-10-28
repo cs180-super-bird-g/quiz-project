@@ -159,6 +159,17 @@ class Quiz():
             questions.append(question.to_dict())
         d['questions'] = questions
         return json.dumps(d)
+    def add_view(self):
+        """Updates the Quiz to have one more view."""
+        self.views += 1
+
+        db.provider.increment_quiz_views(self.quiz_id)
+    def add_practice_play(self):
+        """Updates the Quiz to have one more practice play."""
+        self.practice_plays += 1
+
+        db.provider.increment_quiz_practice_plays(self.quiz_id)
+
     def update_record(self):
         """Updates the database record of the Quiz entry with the calling object's data.
            Automatically updates the time_updated attribute."""

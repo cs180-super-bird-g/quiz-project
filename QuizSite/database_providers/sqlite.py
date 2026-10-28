@@ -105,6 +105,8 @@ class SqliteProvider(DatabaseProvider):
         """
         cursor.execute(query,data)
 
+        cursor.close()
+
         return user_id
     def new_quiz_data(self, data : dict) -> int:
         cursor = self.connection.cursor()
@@ -125,4 +127,38 @@ class SqliteProvider(DatabaseProvider):
         """
         cursor.execute(query,data)
 
+        cursor.close()
+
         return quiz_id
+    def increment_quiz_views(self, quiz_id : int):
+        cursor = self.connection.cursor()
+
+        query = """
+        UPDATE Quizes
+        SET
+            Views = Views + 1
+        WHERE QuizId = ?
+        """
+
+        cursor.execute(query,(quiz_id,))
+
+        if (cursor.rowcount < 1):
+            raise ValueError
+
+        cursor.close()
+    def increment_quiz_practice_plays(self, quiz_id : int):
+        cursor = self.connection.cursor()
+
+        query = """
+        UPDATE Quizes
+        SET
+            PracticePlays = PracticePlays + 1
+        WHERE QuizId = ?
+        """
+
+        cursor.execute(query,(quiz_id,))
+
+        if (cursor.rowcount < 1):
+            raise ValueError
+
+        cursor.close()

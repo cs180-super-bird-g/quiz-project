@@ -35,3 +35,11 @@ class DatabaseProvider:
         Keys in the given dictionary should match those defined in the
         database schema."""
         return 0
+    def increment_quiz_views(self, quiz_id : int):
+        """Increments the view count of the given quiz ID.
+        Throws ValueError if no record for given ID."""
+        pass
+    def increment_quiz_practice_plays(self, quiz_id : int):
+        """Increments the view count of the given quiz ID.
+        Throws ValueError if no record for given ID."""
+        pass
