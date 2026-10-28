@@ -55,6 +55,7 @@ class APITest(unittest.TestCase):
         with app.app_context():
             row = get_db().execute('SELECT * FROM users').fetchone()
             self.assertNotEqual(row['auth'], PASSWORD)
+            self.assertTrue(row['auth'].startswith('$2b$'))
             self.assertNotEqual(row['token'], account['token'])
             self.assertEqual(row['authority'], 1)
 
@@ -340,6 +341,86 @@ class APITest(unittest.TestCase):
 
         anonymous_create = self.client.post('/api/quizzes', json={'title': 'Math'})
         self.assertEqual(anonymous_create.status_code, 401)
+
+    def test_existing_scrypt_account_can_login_and_change_password(self):
+        """Existing accounts remain usable and switch to bcrypt on password edit."""
+        from werkzeug.security import generate_password_hash
+
+        account = self.register()
+        legacy_password = 'a' * 80
+        with app.app_context():
+            db = get_db()
+            with db:
+                db.execute(
+                    'UPDATE users SET auth = ? WHERE id = ?',
+                    (generate_password_hash(legacy_password, method='scrypt'),
+                     account['user']['id']),
+                )
+
+        login = self.client.post(
+            '/api/auth/login',
+            json={'name': 'alex', 'password': legacy_password},
+        )
+        self.assertEqual(login.status_code, 200)
+        headers = self.headers(login.json['token'])
+
+        changed = self.client.patch(
+            '/api/auth/me',
+            headers=headers,
+            json={'current_password': legacy_password, 'password': PASSWORD},
+        )
+        self.assertEqual(changed.status_code, 200)
+        self.assertEqual(
+            self.client.get('/api/auth/me', headers=headers).status_code, 401
+        )
+        with app.app_context():
+            stored = get_db().execute('SELECT auth FROM users').fetchone()['auth']
+            self.assertTrue(stored.startswith('$2b$'))
+
+        login = self.client.post(
+            '/api/auth/login', json={'name': 'alex', 'password': PASSWORD}
+        )
+        self.assertEqual(login.status_code, 200)
+
+    def test_bcrypt_byte_limit_does_not_truncate_passwords(self):
+        """Reject oversized new passwords, including multibyte Unicode input."""
+        for password in ('a' * 73, '界' * 25):
+            with self.subTest(password_bytes=len(password.encode('utf-8'))):
+                rejected = self.client.post(
+                    '/api/auth/register',
+                    json={'name': 'alex', 'password': password},
+                )
+                self.assertEqual(rejected.status_code, 400)
+
+        boundary_password = '界' * 24  # Exactly 72 UTF-8 bytes.
+        created = self.client.post(
+            '/api/auth/register',
+            json={'name': 'alex', 'password': boundary_password},
+        )
+        self.assertEqual(created.status_code, 201)
+        headers = self.headers(created.json['token'])
+
+        # A longer password sharing the first 72 bytes must not authenticate.
+        rejected_login = self.client.post(
+            '/api/auth/login',
+            json={'name': 'alex', 'password': boundary_password + 'x'},
+        )
+        self.assertEqual(rejected_login.status_code, 401)
+
+        rejected_edit = self.client.patch(
+            '/api/auth/me',
+            headers=headers,
+            json={'current_password': boundary_password, 'password': 'a' * 73},
+        )
+        self.assertEqual(rejected_edit.status_code, 400)
+        self.assertEqual(
+            self.client.get('/api/auth/me', headers=headers).status_code, 200
+        )
+        login = self.client.post(
+            '/api/auth/login',
+            json={'name': 'alex', 'password': boundary_password},
+        )
+        self.assertEqual(login.status_code, 200)
 
 
 if __name__ == '__main__':

@@ -3,22 +3,28 @@ import hashlib
 import secrets
 
 from flask import request
-from werkzeug.security import check_password_hash, generate_password_hash
+import password as password_service
 
 from .common import APIError
 from database import get_db
 
 
-def hash_password(password):
+def validate_password(password):
     if not isinstance(password, str) or not 15 <= len(password) <= 128:
         raise APIError('Password must be 15-128 characters')
-    return generate_password_hash(password, method='scrypt')
+    if len(password.encode('utf-8')) > 72:
+        raise APIError('Password must be at most 72 UTF-8 bytes')
+
+
+def hash_password(password):
+    validate_password(password)
+    return password_service.hashPass(password)
 
 
 def verify_password(stored_hash, password):
     if not isinstance(password, str) or not password:
         raise APIError('Password must be a non-empty string')
-    return bool(stored_hash) and check_password_hash(stored_hash, password)
+    return password_service.verifyPass(password, stored_hash)
 
 
 def token_hash(token):

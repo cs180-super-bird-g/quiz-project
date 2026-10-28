@@ -112,7 +112,7 @@ body. The deleted account can no longer log in.
 - `name` and `password` must be non-empty strings. Reject unknown fields.
   Trim names and compare them case-insensitively; never trim passwords.
   For registration, names are 3–30 letters, digits, or underscores and
-  passwords are 15–128 characters. Login accepts existing credentials.
+  passwords are 15–128 characters, with a maximum of 72 UTF-8 bytes for bcrypt. Login accepts existing credentials.
 - Registration assigns `USER` authority on the server. Clients cannot choose
   their ID, authority, or token. A taken name returns `409`.
 - Invalid login credentials return `401` with

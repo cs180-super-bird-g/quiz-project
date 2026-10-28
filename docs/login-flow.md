@@ -45,7 +45,7 @@ On `201`, the response has this shape:
 Store `token` and `user` in client session state and show the logged-in UI.
 Registration already logs the user in; no separate login call is needed.
 Names must be 3–30 ASCII letters, digits, or underscores. Names are trimmed and
-matched case-insensitively. Passwords must be 15–128 characters and are not trimmed.
+matched case-insensitively. New passwords must be 15–128 characters and at most 72 UTF-8 bytes for bcrypt; they are not trimmed.
 A taken name returns `409`; invalid input returns `400`.
 
 ## 2. Log in

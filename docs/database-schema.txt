@@ -22,7 +22,7 @@ tables:
       - id             ( int <unique> )
       - token          ( string ) ; unique SHA-256 hash of active bearer token; empty string when logged out
       - name           ( string <unique, case-insensitive> ) ; trimmed, 3-30 ASCII letters/digits/underscores
-      - auth           ( string ) ; Werkzeug scrypt salted password hash; never plaintext
+      - auth           ( string ) ; bcrypt salted password hash (existing scrypt hashes remain supported); never plaintext
       - time_created   ( int )
       - settings       ( json )
         schema: {} ; reserved settings object, defaults to empty

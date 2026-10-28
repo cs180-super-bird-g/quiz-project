@@ -1,6 +1,6 @@
 """Account registration, login, profile changes, and removal."""
 import sqlite3
-import time
+import login as login_service
 
 from flask import Blueprint, jsonify
 
@@ -9,7 +9,7 @@ from .auth import (
     hash_password,
     new_token,
     require_current_password,
-    verify_password,
+    validate_password,
 )
 from .common import APIError, read_body, transaction
 from .validation import validate_name
@@ -37,18 +37,17 @@ def execute_account_write(db, sql, parameters):
 def register():
     body = read_body({'name', 'password'}, {'name', 'password'})
     name = validate_name(body['name'])
-    password_hash = hash_password(body['password'])
-    token, digest = new_token()
+    validate_password(body['password'])
     db = get_db()
-    cursor = execute_account_write(
-        db,
-        '''INSERT INTO users (name, auth, token, time_created, authority)
-           VALUES (?, ?, ?, ?, 1)''',
-        (name, password_hash, digest, int(time.time())),
-    )
-    user = db.execute(
-        'SELECT * FROM users WHERE id = ?', (cursor.lastrowid,)
-    ).fetchone()
+    try:
+        user = login_service.registerUser(name, body['password'], db)
+    except sqlite3.IntegrityError as error:
+        if 'users.name' in str(error):
+            raise APIError('Username already taken', 409) from None
+        raise
+
+    token, digest = new_token()
+    db.execute('UPDATE users SET token = ? WHERE id = ?', (digest, user['id']))
     return jsonify(token=token, token_type='Bearer', user=public_user(user)), 201
 
 
@@ -61,10 +60,8 @@ def login():
     if not isinstance(body['password'], str) or not body['password']:
         raise APIError('Password must be a non-empty string')
     db = get_db()
-    user = db.execute(
-        'SELECT * FROM users WHERE name = ?', (body['name'].strip(),)
-    ).fetchone()
-    if user is None or not verify_password(user['auth'], body['password']):
+    user = login_service.loginUser(body['name'].strip(), body['password'], db)
+    if user is None:
         raise APIError('Invalid name or password', 401)
     token, digest = new_token()
     db.execute('UPDATE users SET token = ? WHERE id = ?', (digest, user['id']))
