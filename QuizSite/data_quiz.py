@@ -1,4 +1,5 @@
 from time import time
+import json
 from data_common import *
 from data_question import *
 import database_functions as db
@@ -68,7 +69,21 @@ class Quiz():
     def from_json(quiz_json : str) -> 'Quiz':
         """Parses a json serialization of the quiz into a new Quiz object.
            If the JSON is invalid, will throw an exception."""
-        return Quiz()
+        d = json.loads(quiz_json)
+        quiz = Quiz()
+        quiz.quiz_id = d['quiz_id'] 
+        quiz.title = d['title']
+        quiz.description = d['description']
+        quiz.owner_id = d['owner_id']
+        quiz.time_created = d['time_created']
+        quiz.time_updated = d['time_updated']
+        quiz.visibility = VisibilityEnum(d['visibility'])
+        quiz.views = d['views']
+        quiz.practice_plays = d['practice_plays']
+        quiz.questions = []
+        for question in d['questions']:
+            quiz.questions.append(Question.from_json(json.dumps(question)))
+        return quiz
     @staticmethod
     def new_quiz(title : str, owner_id : int) -> 'Quiz':
         """Creates a new blank quiz with the given title owned by the given user ID.
@@ -115,7 +130,21 @@ class Quiz():
         return True
     def to_json(self) -> str:
         """Returns a json serialization of the quiz.""" 
-        return ""
+        d = {}
+        d['quiz_id'] = self.quiz_id
+        d['title'] = self.title
+        d['description'] = self.description
+        d['owner_id'] = self.owner_id
+        d['time_created'] = self.time_created
+        d['time_updated'] = self.time_updated
+        d['visibility'] = int(self.visibility)
+        d['views'] = self.views
+        d['practice_plays'] = self.practice_plays
+        questions = []
+        for question in self.questions:
+            questions.append(question.to_dict())
+        d['questions'] = questions
+        return json.dumps(d)
     def update_record(self):
         """Updates the database record of the Quiz entry with the calling object's data.
            Automatically updates the time_updated attribute."""
