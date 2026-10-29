@@ -196,4 +196,4 @@ unlisted quizzes. Each response is `200` with `quiz_id`, `views`, and
 `practice_plays`. Each call adds one, so call once per UI event and do not blindly
 retry an uncertain network result. These calls do not submit answers or scores.
 
-Owner quiz discovery is tracked in [Ruben's database TODO #22](https://github.com/cs180-super-bird-g/quiz-project/issues/22).
+Owner quiz discovery is tracked in [database TODO #22](https://github.com/cs180-super-bird-g/quiz-project/issues/22).

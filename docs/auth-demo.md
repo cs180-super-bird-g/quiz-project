@@ -61,8 +61,8 @@ succeeded. A saved token is checked against `/api/auth/me` on reload.
 | `QuizSite/templates/auth_demo.html` | The three plain views |
 | `QuizSite/static/auth_demo.js` | Forms, API calls, token handling, view changes |
 | `QuizSite/api/accounts.py` | Request validation and JSON responses |
-| `QuizSite/login.py`, `QuizSite/password.py` | Andrew's login helpers and password verification |
-| `QuizSite/database_providers/sqlite.py` | Ruben's shared storage provider with email/token support |
+| `QuizSite/login.py`, `QuizSite/password.py` | Login helpers and password verification |
+| `QuizSite/database_providers/sqlite.py` | Shared storage provider with email/token support |
 | `run_auth_demo.py` | Local-only runner and first-run sample account |
 
 Existing databases gain an `Email` column on first access. Existing accounts

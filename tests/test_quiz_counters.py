@@ -1,4 +1,4 @@
-"""API access checks and persistence for Ruben's existing counter queries."""
+"""API access checks and persistence for the counter queries."""
 from pathlib import Path
 import sys
 import tempfile

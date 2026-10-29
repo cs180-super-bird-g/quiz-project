@@ -1,4 +1,4 @@
-# API routes and Ruben's database queries
+# API routes and database queries
 
 API routes share the provider in `database_functions.py`. Quiz routes call the
 `Quiz` model where appropriate; its methods use that same provider. There is no
@@ -24,7 +24,7 @@ The model-level `update_user_data` method remains for general model metadata
 updates. Account routes use `update_account` so clients cannot set authority or
 other server-managed fields. No arbitrary database-query endpoint is exposed.
 
-## Missing query — assigned to Ruben
+## Missing owner-list query
 
 [GitHub TODO #22](https://github.com/cs180-super-bird-g/quiz-project/issues/22),
 assigned to **@rselfucr**:

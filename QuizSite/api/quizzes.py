@@ -1,4 +1,4 @@
-"""Quiz routes using the same provider and JSON format as Ruben's models."""
+"""Quiz routes using the same provider and JSON format as the shared models."""
 import json
 
 from flask import Blueprint, jsonify
@@ -63,7 +63,7 @@ def quiz_counters(quiz):
 @quizzes.post('/quizzes/<int:quiz_id>/views')
 @transaction
 def record_quiz_view(quiz_id):
-    """Record a page view through Ruben's atomic increment query."""
+    """Record a page view through the atomic increment query."""
     quiz = find_quiz(quiz_id, current_user(required=False))
     quiz.add_view()
     return jsonify(quiz_counters(quiz))

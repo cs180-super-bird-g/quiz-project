@@ -56,5 +56,3 @@ rules:
 compatibility:
   - Existing databases gain missing Token/Email columns plus username/token/email indexes on open.
   - Existing duplicate case-insensitive names must be resolved first.
-  - Old API schema requires migrate_api_database.py to a new destination file.
-  - The migration leaves the old source database untouched; see readme.md.

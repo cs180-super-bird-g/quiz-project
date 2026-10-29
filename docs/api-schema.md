@@ -144,7 +144,7 @@ body. The deleted account can no longer log in.
 - Use HTTPS outside local development. Do not put tokens in URLs or logs.
   Authentication responses use `Cache-Control: no-store`.
 
-Account routes call the shared provider. Quiz routes use Ruben's Quiz model
+Account routes call the shared provider. Quiz routes use the Quiz model
 and its serializer; both paths use the same database and transaction.
 
 ## Public User response
@@ -249,7 +249,7 @@ GET requests remain read-only. The existing `Quiz.add_view()` and
 `Quiz.add_practice_play()` methods perform the underlying provider increments.
 
 See [database query coverage](api-db-queries.md) for the route/provider mapping
-and the remaining owner-list query assigned to Ruben.
+and the remaining owner-list query tracked in TODO #22.
 
 ## Errors
 

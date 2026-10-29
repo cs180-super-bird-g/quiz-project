@@ -33,12 +33,12 @@ python3 initialize.py
 python3 -m flask --app QuizSite/main run --debug
 ```
 
-The shared SQLite file is `QuizSite/db/db.sqlite`. Both the API and Ruben's
+The shared SQLite file is `QuizSite/db/db.sqlite`. Both the API and the
 `User`/`Quiz` models use the same provider and connection per Flask context.
 Initialization also happens on first database access. `initialize.py` preserves
 existing records. Set Flask's `DATABASE` config to use a different file.
 
-Andrew's `login.py` and `password.py` handle registration/password verification
+`login.py` and `password.py` handle registration/password verification
 through this provider. New passwords use bcrypt; existing scrypt hashes still
 work. Tokens and HTTP responses are handled by the API package.
 
@@ -48,38 +48,25 @@ work. Tokens and HTTP responses are handled by the API package.
 | --- | --- |
 | `QuizSite/api/` | Account/quiz routes, bearer authentication, validation |
 | `QuizSite/login.py`, `QuizSite/password.py` | Shared login and password helpers |
-| `QuizSite/data_user.py`, `QuizSite/data_quiz.py`, `QuizSite/data_question.py` | Ruben's model classes and JSON serialization |
+| `QuizSite/data_user.py`, `QuizSite/data_quiz.py`, `QuizSite/data_question.py` | Model classes and JSON serialization |
 | `QuizSite/database_functions.py` | Resolves the shared provider per Flask context |
 | `QuizSite/database_providers/sqlite.py` | All API/model database queries and transactions |
 | `sql-def/users.sql`, `sql-def/quizes.sql` | Shared table definitions |
 
-Quiz JSON now matches `Quiz.to_json()`: `quiz_id`, top-level `questions`, question
-`keyword`, and choice `options`. The previous `id`/`quiz_data`/`type`/`choices`
-quiz format is no longer accepted. Account responses still use `id`.
+Quiz JSON matches `Quiz.to_json()`: `quiz_id`, top-level `questions`, question
+`keyword`, and choice `options`. Account responses use `id`.
 
 See [API schema](docs/api-schema.md), [login flow](docs/login-flow.md), and
 [quiz flow](docs/quiz-flow.md). Model calls outside a request need
 `with app.app_context():` so their connection can be closed properly.
-`User.new_user(name, password)` now requires a password and creates an account
+`User.new_user(name, password)` requires a password and creates an account
 that can log in through the API.
 
 ## Existing databases
 
-Ruben's existing database is used in place; initialization adds the missing
+Initialization preserves existing databases and adds missing
 `Token`/`Email` columns and username/token/email indexes. Duplicate usernames that differ only
 by case must be resolved before the unique index can be added.
-
-If you used the old API database, stop the app and copy its data into the shared
-format **before** initializing a new database:
-
-```sh
-python3 migrate_api_database.py QuizSite/quiz.sqlite QuizSite/db/db.sqlite
-```
-
-The destination must not already exist. The command preserves the source file,
-IDs, password hashes, tokens, counters, and tags, and converts question fields.
-If you already have both databases, this command does not merge them; choose a
-new destination and explicitly configure `DATABASE` to that file for review.
 
 ## Tests
 
@@ -88,7 +75,7 @@ python3 -m unittest discover -s tests -v
 ```
 
 Tests use temporary databases and cover API flows, model/API round trips,
-existing Ruben databases, legacy API migration, and transaction rollback.
+existing shared databases, and transaction rollback.
 
 ## Minimal account UI reference
 
@@ -103,8 +90,8 @@ Open http://127.0.0.1:5011/login. On a fresh demo database, use
 The page has login, current-user debug details with Logout/Edit buttons,
 and an edit form with Save. **Quiz API tests** opens plain create/load/edit/delete
 controls, public listings, counter calls, and JSON responses; visitors can browse
-from the login view too. It uses the real API, Andrew's password helpers,
-and Ruben's database provider. The separate `QuizSite/db/auth-demo.sqlite`
+from the login view too. It uses the API, password helpers,
+and shared database provider. The separate `QuizSite/db/auth-demo.sqlite`
 persists edits; restarting does not reset your credentials.
 
 See [the wiring guide](docs/auth-demo.md) and the commented
@@ -114,5 +101,5 @@ in this tab's `sessionStorage`; no login cookies are used.
 ## API database-query coverage
 
 See [the route-to-query map](docs/api-db-queries.md). View and practice-start
-POST endpoints now use Ruben's existing increment methods. The remaining
-owner-list query is assigned to Ruben in [TODO #22](https://github.com/cs180-super-bird-g/quiz-project/issues/22).
+POST endpoints use the provider increment methods. The remaining
+owner-list query is tracked in [TODO #22](https://github.com/cs180-super-bird-g/quiz-project/issues/22).

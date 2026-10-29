@@ -1,4 +1,4 @@
-"""Andrew's bcrypt password helpers, with support for existing API accounts."""
+"""Bcrypt password hashing and verification, with scrypt hash support."""
 
 import bcrypt
 from werkzeug.security import check_password_hash

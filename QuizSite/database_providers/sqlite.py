@@ -1,4 +1,4 @@
-"""SQLite implementation of Ruben's database provider interface."""
+"""SQLite implementation of the database provider interface."""
 
 from contextlib import contextmanager
 import json
@@ -29,11 +29,11 @@ class SqliteProvider(DatabaseProvider):
     def initialize_schema(self):
         columns = {row['name'] for row in self.connection.execute('PRAGMA table_info(Users)')}
         if columns and 'UserId' not in columns:
-            raise RuntimeError('Legacy API database: migrate it with migrate_api_database.py first')
+            raise RuntimeError('Unsupported Users schema: expected a UserId column')
         for name in ('users.sql', 'quizes.sql'):
             self.connection.executescript((SCHEMA_DIRECTORY / name).read_text())
         with self.transaction():
-            # Existing databases from Ruben's branch predate bearer-token storage.
+            # Add authentication fields when opening an existing database.
             if columns and 'Token' not in columns:
                 self.connection.execute("ALTER TABLE Users ADD COLUMN Token TEXT NOT NULL DEFAULT ''")
             if columns and 'Email' not in columns:
@@ -130,7 +130,7 @@ class SqliteProvider(DatabaseProvider):
 
     def new_user_data(self, data):
         with self.transaction():
-            # Explicit IDs also support Ruben's original INT IDENTITY SQLite tables.
+            # Explicit IDs also support INT IDENTITY SQLite tables.
             user_id = self.next_id('Users', 'UserId')
             self.connection.execute(
                 '''INSERT INTO Users

@@ -1,4 +1,4 @@
-"""Resolve Ruben's provider per Flask context instead of sharing a connection."""
+"""Resolve the database provider for the current Flask context."""
 from pathlib import Path
 
 from flask import current_app, g
@@ -18,7 +18,6 @@ def get_provider():
     return g.database_provider
 
 
-# Existing User and Quiz methods can continue using db.provider.
 provider = LocalProxy(get_provider)
 connect_database = get_provider
 

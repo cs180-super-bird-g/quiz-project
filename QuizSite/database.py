@@ -1,4 +1,4 @@
-"""Shared database access for API routes and Ruben's model classes."""
+"""Shared database access for API routes and model classes."""
 from data_common import AuthorityEnum, VisibilityEnum
 from data_question import ChoiceOption, ChoiceQuestion, Question, ResponseQuestion
 from data_quiz import Quiz

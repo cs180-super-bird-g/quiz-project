@@ -1,4 +1,4 @@
-"""Check that Ruben's models and the HTTP API share storage and JSON."""
+"""Check that the shared models and the HTTP API share storage and JSON."""
 import json
 from pathlib import Path
 import sqlite3
@@ -13,8 +13,6 @@ sys.path.insert(0, str(ROOT))
 from main import app
 from database import get_db, Quiz, User
 from database_functions import get_provider
-from database_providers.sqlite import SqliteProvider
-from migrate_api_database import migrate
 from testdir.test_data import get_test_data_quiz1
 from werkzeug.security import generate_password_hash
 
@@ -57,7 +55,7 @@ class DatabaseIntegrationTest(unittest.TestCase):
         quiz_id = created.json['quiz_id']
         path = f'/api/quizzes/{quiz_id}'
 
-        # An API-created record must be readable through both Ruben models.
+        # An API-created record must be readable through both User and Quiz models.
         with app.app_context():
             user = User.from_id(account['user']['id'])
             self.assertEqual(user.name, 'model_user')
@@ -88,14 +86,14 @@ class DatabaseIntegrationTest(unittest.TestCase):
             self.assertEqual(quiz.questions[0].to_dict(), questions[0])
             self.assertEqual((quiz.views, quiz.practice_plays), (1, 1))
 
-        # Ruben's dummy quiz can be posted without renaming its question fields.
+        # The sample quiz can be posted without renaming its question fields.
         dummy = json.loads(get_test_data_quiz1().to_json())
         payload = {key: dummy[key] for key in ('title', 'description', 'visibility', 'questions')}
         response = self.client.post('/api/quizzes', headers=headers, json=payload)
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.json['questions'], dummy['questions'])
 
-        # The obsolete shape is rejected rather than silently dropping content.
+        # Unknown request fields must be rejected rather than silently dropped.
         rejected = self.client.patch(path, headers=headers, json={'quiz_data': {'questions': []}})
         self.assertEqual(rejected.status_code, 400)
 
@@ -116,8 +114,8 @@ class DatabaseIntegrationTest(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json['title'], 'Model-created quiz')
 
-    def test_existing_ruben_database_gains_token_support(self):
-        # Match Ruben's original schema, which has no Token column or name index.
+    def test_existing_database_gains_token_support(self):
+        # Start with a shared schema without a Token column or name index.
         connection = sqlite3.connect(self.path)
         connection.executescript('''
             CREATE TABLE Users (UserId INT IDENTITY PRIMARY KEY, Name TEXT NOT NULL,
@@ -138,43 +136,6 @@ class DatabaseIntegrationTest(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json['user']['id'], 42)
         self.assertEqual(self.register()['user']['id'], 43)
-
-    def test_migrate_old_api_database_preserves_data(self):
-        source = Path(self.temp.name) / 'old.sqlite'
-        old = sqlite3.connect(source)
-        old.executescript('''
-            CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, auth TEXT, token TEXT,
-                time_created INT, settings TEXT, authority INT);
-            CREATE TABLE quizzes (id INTEGER PRIMARY KEY, title TEXT, description TEXT,
-                owner_id INT, time_created INT, time_updated INT, visibility INT,
-                views INT, practice_plays INT, quiz_data TEXT);
-            CREATE TABLE tag_map (tag TEXT, quiz_id INT);
-        ''')
-        old.execute('INSERT INTO users VALUES (?, ?, ?, ?, ?, ?, ?)',
-                    (7, 'old_user', generate_password_hash('example-password'), '', 1, '{}', 1))
-        old.execute('INSERT INTO quizzes VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-                    (9, 'Old quiz', '', 7, 1, 1, 2, 3, 4, json.dumps({'questions': [
-                        {'type': 'choice', 'text': 'Q', 'time': 15,
-                         'choices': [{'text': 'A', 'is_correct': True}]},
-                    ]})))
-        old.execute('INSERT INTO tag_map VALUES (?, ?)', ('old', 9))
-        old.commit()
-        old.close()
-        before = source.read_bytes()
-
-        migrate(source, self.path)
-        self.assertEqual(source.read_bytes(), before)
-        response = self.client.get('/api/quizzes/9')
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json['questions'][0]['keyword'], 'choice')
-        self.assertEqual(response.json['questions'][0]['time'], 15)
-        self.assertEqual(response.json['views'], 3)
-        login = self.client.post('/api/auth/login', json={
-            'name': 'old_user', 'password': 'example-password',
-        })
-        self.assertEqual(login.status_code, 200)
-        with self.assertRaises(ValueError):
-            migrate(source, self.path)
 
     def test_provider_transactions_and_context_isolation(self):
         account = self.register()

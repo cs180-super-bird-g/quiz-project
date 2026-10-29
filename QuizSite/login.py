@@ -1,4 +1,4 @@
-"""Andrew's login helpers using Ruben's shared database provider."""
+"""Login helpers using the shared database provider."""
 import time
 import password
 
