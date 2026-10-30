@@ -13,12 +13,12 @@
 			</div>
 			<div style="flex-direction: column; display: flex; margin: auto;">
 				<h3>ID: {{quiz.quiz_id}} </h3>
-				<h3>Date Posted:<br> {{quiz.time_created}} </h3>
+				<h3>Date Posted:<br> {{quiz.time_created.strftime('%Y-%m-%d %H:%M:%S')}} </h3>
 			</div>
 
 			<!-- actions doable to quiz -->
 			<div style="flex-direction: row; display: flex; align-self:flex-end; margin-left: auto;">
-				{% if user.user_id == owner.user_id %}
+				{% if user.user_id == quiz.owner_id %}
 					<a href="{{ url_for('home') }}" style="position: relative; display: inline-block;">
 						<p id="bookmark-text">Edit</p>
 						<image src="{{ url_for('static', filename='bookmark.svg') }}" id="bookmark"></image>
