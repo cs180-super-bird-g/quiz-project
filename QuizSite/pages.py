@@ -4,7 +4,6 @@
 from init import *
 from database import Quiz
 from database import User
-from datetime import datetime
 
 # @app.route("/favicon.ico")
 # def favicon():
@@ -30,11 +29,24 @@ def login():
 def create_quiz():
     return render_template("_placeholder.html")
 
+# not an actual usable function
+def get_session_user()-> User:
+    user = User()
+
+    user.user_id = 1
+    user.name = "Mock"
+    user.time_created = int()
+    user.settings = {}
+    user.authority = 1
+
+    return user
+
 @app.route("/view_quiz/<quiz_id>")
 def view_quiz(quiz_id : int):
     # this like doesn't work for now
     quiz = Quiz.from_id(quiz_id)
-    user = Quiz.get_session_user()
-    quiz.time_created = datetime.fromtimestamp(int(quiz.time_created))
+    if quiz is None:
+        abort(404)
+    user = get_session_user()
     owner = User.from_id(quiz.owner_id)
     return render_template("_view-quiz.html", quiz=quiz, owner=owner, user=user)

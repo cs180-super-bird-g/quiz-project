@@ -13,7 +13,14 @@
 			</div>
 			<div style="flex-direction: column; display: flex; margin: auto;">
 				<h3>ID: {{quiz.quiz_id}} </h3>
-				<h3>Date Posted:<br> {{quiz.time_created.strftime('%Y-%m-%d %H:%M:%S')}} </h3>
+				<h3>Date Posted:<br><span id="quiz-date" data-timestamp="{{ quiz.time_created }}"></span></h3>
+				<script>
+					(function() {
+						const timestamp = document.getElementById('quiz-date').getAttribute('data-timestamp') * 1000;
+						const date = new Date(timestamp);
+						document.getElementById('quiz-date').innerText = date.toLocaleString();
+					})();
+				</script>
 			</div>
 
 			<!-- actions doable to quiz -->
