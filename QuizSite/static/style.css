@@ -59,4 +59,19 @@ body
 	padding-right: 2em;
 	padding-top: 0.5em;
 	padding-bottom: 0.5em;
+	text-align: center;
+}
+
+#questions-container {
+	background-color: #ffffff;
+	padding: 2em;
+	display: flex;
+	flex-direction: column;
+	gap: 2em;
+}
+
+.answer-container {
+	display: flex;
+	flex-direction: column;
+	gap: 1em;
 }

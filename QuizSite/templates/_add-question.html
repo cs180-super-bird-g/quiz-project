@@ -1,0 +1,45 @@
+{% extends "_base.html" %}
+{% block title %}placeholder{% endblock %}
+{% block content %}
+<script src={{ url_for('static', filename='answerType.js') }} defer></script>
+<div id="add-question" style="background-color: #E1E7F3;">
+	<form id="questions-container" action="/add_new_question" method="POST">
+        <input type="text" id="question-text" name="question_text" style="width: 100%; height: 100%; border: 1px solid #000000;" required>
+        <div style="display: flex; flex-direction: row;">
+            <label for="answer-type">Answer Type:</label>
+            <select id="answer-type" name="answer_type" style="align-self: flex-end" onchange="toggleAnswerContainer()" required>
+                <option value="multiple-choice">Multiple Choice</option>
+                <option value="true-false">True/False</option>
+                <option value="fill-in-the-blank">Fill in the Blank</option>
+            </select>
+        </div>
+
+        <!-- answer section -->
+        <div id="multiple-choice-answer-container" class="answer-container" style="display: flex;">
+            <div style="display: flex; flex-direction: row;">
+                <label for="correct-answer">Correct Answer:</label>
+                <input type="text" id="correct-answer" name="multiple-choice-correct-answer">
+            </div>
+            <button type="button" onclick="addMultipleChoiceAnswer()">Add Wrong Answer</button>
+        </div>
+
+        <div id="true-false-answer-container" class="answer-container" style="display: none;">
+            <label for="true-false-answer">Correct Answer:</label>
+            <select id="true-false-answer" name="true_false_answer">
+                <option value="true">True</option>
+                <option value="false">False</option>
+            </select>
+        </div>
+
+        <div id="fill-in-the-blank-answer-container" class="answer-container" style="display: none;">
+            <div style="display: flex; flex-direction: row;">
+                <label for="fill-in-the-blank-answer1">Correct Answer:</label>
+                <input type="text" id="fill-in-the-blank-answer1" name="fill_in_the_blank_answer1">
+            </div>
+            <button type="button" onclick="addFillInTheBlankAnswer()">Add Keyword</button>
+        </div>
+
+        <button type="submit" class="buttonPadding" style="background-color: #FFD631; color: #000000; text-decoration: none; border-radius: 15px; font-size: 1.5em;">Save</button>
+    </form>
+</div>
+{% endblock %}

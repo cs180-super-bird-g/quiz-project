@@ -1,0 +1,9 @@
+{% extends "_base.html" %}
+{% block title %}placeholder{% endblock %}
+{% block content %}
+<div id="create-quiz" style="background-color: #E1E7F3;">
+	<div id="questions-container">
+        <a href="{{ url_for('add_question') }}" class="buttonPadding" style="background-color: #FFD631; color: #000000; text-decoration: none; border-radius: 15px; font-size: 1.5em;">Add New Question</a>
+    </div>
+</div>
+{% endblock %}

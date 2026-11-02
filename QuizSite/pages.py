@@ -25,4 +25,45 @@ def login():
 
 @app.route("/create_quiz")
 def create_quiz():
-    return render_template("_placeholder.html")
+    quiz = session.get("question", [])
+    return render_template("_create-quiz.html", quiz=quiz)
+
+@app.route("/add_new_question", methods=["GET", "POST"])
+def add_question():
+    if request.method == "POST":
+        question_text = request.form.get("question_text")
+        answer_type = request.form.get("answer_type")
+
+        new_question = {
+            "question_text": question_text,
+            "answer_type": answer_type,
+            "correct_answer": None,
+            "wrong_answer": []
+        }
+
+        if answer_type == "multiple-choice":
+            correct_answer = request.form.get("multiple-choice-correct-answer")
+            wrong_answer = [request.form.get(f"multiple-choice-wrong-answer{i}") for i in range(1, 4)]
+            new_question["correct_answer"] = correct_answer
+            new_question["wrong_answer"] = wrong_answer
+        elif answer_type == "true-false":
+            if request.form.get("true_false_answer") == "true":
+                correct_answer = "true"
+                wrong_answer = ["false"]
+            else:
+                correct_answer = "false"
+                wrong_answer = ["true"]
+            new_question["correct_answer"] = correct_answer
+            new_question["wrong_answer"] = wrong_answer
+        elif answer_type == "fill-in-the-blank":
+            correct_answer = [request.form.get(f"fill_in_the_blank_answer{i}") for i in range(1, 4)]
+            new_question["correct_answer"] = correct_answer
+
+        # some logic to save new question to quiz 
+        list_of_questions = session.get("question", [])
+        list_of_questions.append(new_question)
+        session["question"] = list_of_questions
+
+        return redirect(url_for("create_quiz"))
+    
+    return render_template("_add-question.html")
