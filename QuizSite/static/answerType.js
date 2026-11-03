@@ -1,4 +1,4 @@
-let wrongAnswerCount = 1;
+let wrongAnswerCount = 2;
 let keywordCount = 2;
 
 function toggleAnswerContainer() {
@@ -29,13 +29,15 @@ function addMultipleChoiceAnswer() {
 	let clickedButton = document.querySelector('button[onclick="addMultipleChoiceAnswer()"]');
 
 	if (wrongAnswerCount < 4) {
+		clickedButton.remove();
 		newAnswer.innerHTML = `
-			<div style="display: flex; flex-direction: row;">
-				<label for="wrong-answer${wrongAnswerCount}">Wrong Answer:</label>
-				<input type="text" id="wrong-answer${wrongAnswerCount}" name="multiple-choice-wrong-answer${wrongAnswerCount}">
+			<div style="display: flex; flex-direction: row; align-items: center;">
+				<label for="wrong-answer1" style="font-size: 1.5em; margin-right: 16px;">Wrong Answer:</label>
+				<textarea id="wrong-answer1" name="multiple-choice-wrong-answer1" style="resize: none; width: 80%; margin-right: auto; font-size: 1.5em;" required></textarea>
+				<button id="add-wrong-answer-button" type="button" onclick="addMultipleChoiceAnswer()" style="background-color: #FFD631; color: #ffffff; text-decoration: none; width:40px; height:40px; border-radius: 50%; border:none; font-size:2em; margin-right: auto;">+</button>
 			</div>
 		`;
-		multipleChoiceContainer.insertBefore(newAnswer, clickedButton);
+		multipleChoiceContainer.appendChild(newAnswer);
 		wrongAnswerCount++;
 	}
 	else {
@@ -48,13 +50,15 @@ function addFillInTheBlankAnswer() {
 	let newAnswer = document.createElement('div');
 	let clickedButton = document.querySelector('button[onclick="addFillInTheBlankAnswer()"]');
 	if (keywordCount < 4) {
+		clickedButton.remove();
 		newAnswer.innerHTML = `
-			<div style="display: flex; flex-direction: row;">
-				<label for="fill-in-the-blank-answer${keywordCount}">Correct Answer:</label>
-				<input type="text" id="fill-in-the-blank-answer${keywordCount}" name="fill_in_the_blank_answer${keywordCount}">
+			<div style="display: flex; flex-direction: row; align-items: center;">
+				<label for="fill-in-the-blank-answer1" style="font-size: 1.5em; margin-right: 10px;">Correct Answer: </label>
+                <textarea id="fill-in-the-blank-answer1" name="fill_in_the_blank_answer1" style="resize: none; width: 80%; margin-right: auto; font-size: 1.5em;" required></textarea>
+                <button type="button" onclick="addFillInTheBlankAnswer()" style="background-color: #FFD631; color: #ffffff; text-decoration: none; width:40px; height:40px; border-radius: 50%; border:none; font-size:2em; margin-right: auto;">+</button>
 			</div>
 		`;
-		fillInTheBlankContainer.insertBefore(newAnswer, clickedButton);
+		fillInTheBlankContainer.appendChild(newAnswer);
 		keywordCount++;
 	}
 	else {

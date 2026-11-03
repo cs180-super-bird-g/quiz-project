@@ -4,6 +4,7 @@
 from init import *
 from database import Quiz
 from database import User
+from testdir import test_data
 
 # @app.route("/favicon.ico")
 # def favicon():
@@ -69,6 +70,13 @@ def add_question():
         return redirect(url_for("create_quiz"))
     
     return render_template("_add-question.html")
+
+@app.route("/delete_question/<int:question_id>", methods=["POST"])
+def delete_question(question_id: int):
+    list_of_questions = session.get("question", [])
+    new_list_of_questions = [q for i, q in enumerate(list_of_questions, start=1) if i != question_id]
+    session["question"] = new_list_of_questions
+    return redirect(url_for("create_quiz"))
 
 # not an actual usable function
 def get_session_user()-> User:

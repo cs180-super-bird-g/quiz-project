@@ -1,9 +1,17 @@
 {% extends "_base.html" %}
 {% block title %}placeholder{% endblock %}
 {% block content %}
-<div id="create-quiz" style="background-color: #E1E7F3;">
+<div id="create-quiz" class="page-body">
 	<div id="questions-container">
-        <a href="{{ url_for('add_question') }}" class="buttonPadding" style="background-color: #FFD631; color: #000000; text-decoration: none; border-radius: 15px; font-size: 1.5em;">Add New Question</a>
+        <div style="display: flex; flex-direction: column; gap: 10px; height: 90%; overflow-y: scroll;">
+            {% for question in quiz %}
+                <p style="font-size: 1.5em;">Question {{loop.index}}: {{ question.question_text }}</p>
+                <form action="{{ url_for('delete_question', question_id=loop.index) }}" method="POST">
+                    <button type="submit" class="buttonPadding">Delete</button>
+                </form>
+            {% endfor %}
+        </div>
+        <a href="{{ url_for('add_question') }}" class="buttonPadding" style="background-color: #FFD631; color: #000000; text-decoration: none; border-radius: 20px; font-size: 1.5em; margin-left: auto; margin-top: auto;">Add New Question</a>
     </div>
 </div>
 {% endblock %}
