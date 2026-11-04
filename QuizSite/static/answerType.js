@@ -32,7 +32,6 @@ function addMultipleChoiceAnswer(numOfWrongAnswers) {
 
 		totalWrongAnswers.value++;
 		newAnswer.innerHTML = `
-			<p>print wrong answers: ${numOfWrongAnswers + 1}</p>
 			<div style="display: flex; flex-direction: row; align-items: center;">
 				<label for="wrong-answer${numOfWrongAnswers + 1}" style="font-size: 1.5em; margin-right: 16px;">Wrong Answer:</label>
 				<textarea id="wrong-answer${numOfWrongAnswers + 1}" name="multiple-choice-wrong-answer${numOfWrongAnswers + 1}" style="resize: none; width: 80%; margin-right: auto; font-size: 1.5em;"></textarea>
@@ -44,6 +43,26 @@ function addMultipleChoiceAnswer(numOfWrongAnswers) {
 	else {
 		alert('Maximum number of wrong answers reached.');
 	}
+}
+
+function deleteMultipleChoiceAnswer(index) {
+	// idea: find the input the button belongs to and delete the entire div holding it
+	// find a way to update append of id for the inputs after the deleted div
+	let input = document.getElementById(`wrong-answer${index}`);
+	let totalWrongAnswers = document.getElementById('multiple-choice-wrong-answer-total');
+	let thisContainer = input.closest('div');
+	
+	for (let i = index; i < totalWrongAnswers.value; i++) {
+		let nextInput = document.getElementById(`wrong-answer${i + 1}`);
+		if (nextInput) {
+			nextInput.setAttribute('id', `wrong-answer${i}`);
+			nextInput.setAttribute('name', `multiple-choice-wrong-answer${i}`);
+			let label = nextInput.closest('label');
+			label.setAttribute('for', `wrong-answer${i}`);
+		}
+	}
+	thisContainer.remove();
+	totalWrongAnswers.value--;
 }
 
 function addFillInTheBlankAnswer(numOfKeywords) {
