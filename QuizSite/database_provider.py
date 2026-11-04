@@ -53,6 +53,9 @@ class DatabaseProvider:
     def get_user_by_token(self, digest):
         raise NotImplementedError
 
+    def list_quizzes_by_owner(self, owner_id : int):
+        raise NotImplementedError
+
     def list_public_quizzes(self):
         raise NotImplementedError
 
