@@ -50,7 +50,8 @@ def add_question(question_id: int = None):
             "mc_correct_answer": None,
             "tf_correct_answer": None,
             "fib_correct_answer": [],
-            "wrong_answer": []
+            "mc_wrong_answer": [],
+            "tf_wrong_answer": None,
         }
 
         if answer_type == "multiple-choice":
@@ -58,7 +59,7 @@ def add_question(question_id: int = None):
             total_wrong_answers = int(request.form.get("multiple-choice-wrong-answer-total"))
             wrong_answer = [request.form.get(f"multiple-choice-wrong-answer{i}") for i in range(1, total_wrong_answers + 1)]
             new_question["mc_correct_answer"] = correct_answer
-            new_question["wrong_answer"] = wrong_answer
+            new_question["mc_wrong_answer"] = wrong_answer
         elif answer_type == "true-false":
             if request.form.get("true_false_answer") == "true":
                 correct_answer = "true"
@@ -67,7 +68,7 @@ def add_question(question_id: int = None):
                 correct_answer = "false"
                 wrong_answer = ["true"]
             new_question["tf_correct_answer"] = correct_answer
-            new_question["wrong_answer"] = wrong_answer
+            new_question["tf_wrong_answer"] = wrong_answer
         elif answer_type == "fill-in-the-blank":
             total_correct_keywords = int(request.form.get("fill-in-the-blank-correct-keyword-total"))
             correct_answer = [request.form.get(f"fill_in_the_blank_answer{i}") for i in range(1, total_correct_keywords + 1)]
