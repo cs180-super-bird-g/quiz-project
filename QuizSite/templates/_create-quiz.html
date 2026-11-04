@@ -6,6 +6,7 @@
         <div style="display: flex; flex-direction: column; gap: 10px; height: 90%; overflow-y: scroll;">
             {% for question in quiz %}
                 <p style="font-size: 1.5em;">Question {{loop.index}}: {{ question.question_text }}</p>
+                <a href="{{ url_for('add_question', question_id=loop.index0) }}" class="buttonPadding">Edit</a>
                 <form action="{{ url_for('delete_question', question_id=loop.index) }}" method="POST">
                     <button type="submit" class="buttonPadding">Delete</button>
                 </form>

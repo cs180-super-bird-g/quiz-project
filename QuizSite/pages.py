@@ -32,7 +32,14 @@ def create_quiz():
     return render_template("_create-quiz.html", quiz=quiz)
 
 @app.route("/add_new_question", methods=["GET", "POST"])
-def add_question():
+@app.route("/add_new_question/<int:question_id>", methods=["GET", "POST"])
+def add_question(question_id: int = None):
+    list_of_questions = session.get("question", [])
+    if question_id is not None and 0 <= question_id < len(list_of_questions):
+        current_question = list_of_questions[question_id]
+    else:
+        current_question = None
+
     if request.method == "POST":
         question_text = request.form.get("question_text")
         answer_type = request.form.get("answer_type")
@@ -40,14 +47,17 @@ def add_question():
         new_question = {
             "question_text": question_text,
             "answer_type": answer_type,
-            "correct_answer": None,
+            "mc_correct_answer": None,
+            "tf_correct_answer": None,
+            "fib_correct_answer": [],
             "wrong_answer": []
         }
 
         if answer_type == "multiple-choice":
             correct_answer = request.form.get("multiple-choice-correct-answer")
-            wrong_answer = [request.form.get(f"multiple-choice-wrong-answer{i}") for i in range(1, 4)]
-            new_question["correct_answer"] = correct_answer
+            total_wrong_answers = int(request.form.get("multiple-choice-wrong-answer-total"))
+            wrong_answer = [request.form.get(f"multiple-choice-wrong-answer{i}") for i in range(1, total_wrong_answers + 1)]
+            new_question["mc_correct_answer"] = correct_answer
             new_question["wrong_answer"] = wrong_answer
         elif answer_type == "true-false":
             if request.form.get("true_false_answer") == "true":
@@ -56,20 +66,26 @@ def add_question():
             else:
                 correct_answer = "false"
                 wrong_answer = ["true"]
-            new_question["correct_answer"] = correct_answer
+            new_question["tf_correct_answer"] = correct_answer
             new_question["wrong_answer"] = wrong_answer
         elif answer_type == "fill-in-the-blank":
-            correct_answer = [request.form.get(f"fill_in_the_blank_answer{i}") for i in range(1, 4)]
-            new_question["correct_answer"] = correct_answer
+            total_correct_keywords = int(request.form.get("fill-in-the-blank-correct-keyword-total"))
+            correct_answer = [request.form.get(f"fill_in_the_blank_answer{i}") for i in range(1, total_correct_keywords + 1)]
+            new_question["fib_correct_answer"] = correct_answer
 
         # some logic to save new question to quiz 
+        # from edit
         list_of_questions = session.get("question", [])
-        list_of_questions.append(new_question)
+        if question_id is not None and 0 <= question_id < len(list_of_questions):
+            list_of_questions[question_id] = new_question
+        # from add
+        else:
+            list_of_questions.append(new_question)
         session["question"] = list_of_questions
 
         return redirect(url_for("create_quiz"))
     
-    return render_template("_add-question.html")
+    return render_template("_add-question.html", question_id=question_id, question=current_question)
 
 @app.route("/delete_question/<int:question_id>", methods=["POST"])
 def delete_question(question_id: int):
