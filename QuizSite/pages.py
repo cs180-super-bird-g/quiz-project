@@ -23,7 +23,7 @@ def signup():
 
 @app.route("/login")
 def login():
-    return render_template("_placeholder.html")
+    return render_template("auth_demo.html")
 
 @app.route("/create_quiz")
 def create_quiz():

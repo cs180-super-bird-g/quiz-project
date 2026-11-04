@@ -51,27 +51,31 @@ class Quiz():
         """Returns the Quiz entry with the given id, or none if none is found"""
         try:
             data = db.provider.get_quiz_data(quiz_id)
-            quiz = Quiz()
-            quiz.quiz_id = data['QuizId']
-            quiz.title = data['Title']
-            quiz.description = data['Description']
-            quiz.owner_id = data['OwnerId']
-            quiz.time_created = data['TimeCreated']
-            quiz.time_updated = data['TimeUpdated']
-            quiz.visibility = data['Visibility']
-            quiz.views = data['Views']
-            quiz.practice_plays = data['PracticePlays']
-            quiz.load_quizdata(data['QuizData'])
-            return quiz
+            return Quiz.from_data(data)
         except ValueError:
             return None
+    @staticmethod
+    def from_data(data : dict) -> 'Quiz':
+        quiz = Quiz()
+        quiz.quiz_id = data['QuizId']
+        quiz.title = data['Title']
+        quiz.description = data['Description']
+        quiz.owner_id = data['OwnerId']
+        quiz.time_created = data['TimeCreated']
+        quiz.time_updated = data['TimeUpdated']
+        quiz.visibility = data['Visibility']
+        quiz.views = data['Views']
+        quiz.practice_plays = data['PracticePlays']
+        quiz.load_quizdata(data['QuizData'])
+        return quiz
+
     @staticmethod
     def from_json(quiz_json : str) -> 'Quiz':
         """Parses a json serialization of the quiz into a new Quiz object.
            If the JSON is invalid, will throw an exception."""
         d = json.loads(quiz_json)
         quiz = Quiz()
-        quiz.quiz_id = d['quiz_id'] 
+        quiz.quiz_id = d['quiz_id']
         quiz.title = d['title']
         quiz.description = d['description']
         quiz.owner_id = d['owner_id']
@@ -113,7 +117,7 @@ class Quiz():
         data['Visibility'] = int(q.visibility)
         data['Views'] = q.views
         data['PracticePlays'] = q.practice_plays
-        
+
         data['QuizData'] = json.dumps(q.get_quizdata())
 
         q.quiz_id = db.provider.new_quiz_data(data)
@@ -131,6 +135,7 @@ class Quiz():
     def load_quizdata(self, data : dict):
         """Parses the QuizData dict and fills in appropriate values.
            Used to retrieve question data from the DB"""
+        self.questions = []
         questions = data['questions']
         for question in questions:
             self.questions.append(Question.from_json(json.dumps(question)))
@@ -143,7 +148,7 @@ class Quiz():
 
         return data
     def to_json(self) -> str:
-        """Returns a json serialization of the quiz.""" 
+        """Returns a json serialization of the quiz."""
         d = {}
         d['quiz_id'] = self.quiz_id
         d['title'] = self.title

@@ -1,17 +1,29 @@
-# run "pip install bcrypt" in terminal
-import bcrypt #library for hashing
+"""Bcrypt password hashing and verification, with scrypt hash support."""
+
+import bcrypt
+from werkzeug.security import check_password_hash
+
 
 def hashPass(plainTextPass: str) -> str:
-    #convert pass to bytes
-    passByte = plainTextPass.encode('utf-8') #utf-8 becomes bytes, necessary for bcrypt
-    #generate secure salt (random string added to password before hash)
-    #bycrypt
-    salt = bcrypt.gensalt()
-    hashByte = bcrypt.hashpw(passByte, salt)
-
+    password_bytes = plainTextPass.encode('utf-8')
+    if len(password_bytes) > 72:
+        raise ValueError('Password must be at most 72 UTF-8 bytes')
+    hashed_bytes = bcrypt.hashpw(password_bytes, bcrypt.gensalt())
     return hashed_bytes.decode('utf-8')
 
+
 def verifyPass(plainTextPass: str, storeHashStr: str) -> bool:
-    passByte = plainTextPass.encode('utf-8')
-    storedHashByte = storedHashByte.encode('utf-8')
-    return bcrypt.checkpw(passByte, storedHashByte)
+    if not storeHashStr:
+        return False
+
+    # Accounts created before the bcrypt integration retain their scrypt hash.
+    if storeHashStr.startswith('scrypt:'):
+        return check_password_hash(storeHashStr, plainTextPass)
+
+    password_bytes = plainTextPass.encode('utf-8')
+    if len(password_bytes) > 72:
+        return False
+    try:
+        return bcrypt.checkpw(password_bytes, storeHashStr.encode('utf-8'))
+    except ValueError:
+        return False

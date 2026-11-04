@@ -1,3 +1,2 @@
 flask
-bcrypt (password)
-pyodbc (login)
+bcrypt>=4,<6

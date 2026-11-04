@@ -4,3 +4,4 @@
 .nvimrc
 **/__pycache__
 **/*.sqlite
+.DS_Store
