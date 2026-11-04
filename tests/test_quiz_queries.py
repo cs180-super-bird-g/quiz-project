@@ -1,0 +1,68 @@
+import sys
+
+from pathlib import Path
+import unittest
+import tempfile
+
+sys.path.append("../QuizSite")
+
+from QuizSite.main import *
+from QuizSite.database import *
+from QuizSite.data_user import User
+from QuizSite.data_quiz import Quiz
+
+
+class QuizQueryTest(unittest.TestCase):
+    def setUp(self):
+        # Keep test data separate from the application's normal database.
+        self.temp = tempfile.TemporaryDirectory()
+        app.config.update(
+            TESTING=True,
+            DATABASE=str(Path(self.temp.name) / 'test.sqlite'),
+        )
+        self.client = app.test_client()
+        self.context = app.app_context()
+
+        self.setup_testdata()
+    def tearDown(self):
+        self.temp.cleanup()
+    def make_account(self, name) -> User:
+        return User.new_user(name, 'example-password')
+    def make_quiz(self, visibility : VisibilityEnum, owner : User):
+        quiz = Quiz.new_quiz('dontcare', owner.user_id)
+        quiz.visibility = visibility
+        quiz.update_record()
+        return quiz
+    def setup_testdata(self):
+        with self.context:
+            self.user_nothing = self.make_account("OwnsNothing")
+            self.user_owner1 = self.make_account("Owner1")
+            self.user_owner2 = self.make_account("Owner2")
+
+            self.quiz1_1 = self.make_quiz(VisibilityEnum.PUBLIC, self.user_owner1)
+            self.quiz1_2 = self.make_quiz(VisibilityEnum.PRIVATE, self.user_owner1)
+            self.quiz1_3 = self.make_quiz(VisibilityEnum.UNLISTED, self.user_owner1)
+            
+            self.quiz2_1 = self.make_quiz(VisibilityEnum.PUBLIC, self.user_owner2)
+    def test_no_owned_quizzes(self):
+        with self.context:
+            quizzes = get_provider().list_quizzes_by_owner(self.user_nothing.user_id)
+            self.assertEqual(len(quizzes), 0)
+    def test_three_owned_quizzes(self):
+        with self.context:
+            quizzes = get_provider().list_quizzes_by_owner(self.user_owner1.user_id)
+            self.assertEqual(len(quizzes), 3)
+            
+            quizset = set([Quiz.from_data(quizdata).quiz_id for quizdata in quizzes]) #type: ignore
+            compare_set = set([self.quiz1_1.quiz_id,self.quiz1_2.quiz_id,self.quiz1_3.quiz_id])
+
+            self.assertEqual(quizset, compare_set)
+    def test_one_owned_quiz(self):
+        with self.context:
+            quizzes = get_provider().list_quizzes_by_owner(self.user_owner2.user_id)
+            self.assertEqual(len(quizzes), 1)
+            
+            self.assertEqual(Quiz.from_data(quizzes[0]).quiz_id, self.quiz2_1.quiz_id) #type: ignore
+
+if __name__ == '__main__':
+    unittest.main()
