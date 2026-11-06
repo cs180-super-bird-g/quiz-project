@@ -1,78 +1,84 @@
 {% extends "_base.html" %}
 {% block title %}placeholder{% endblock %}
 {% block content %}
-<!-- text(id, name): question-text, type(id, name): answer-type(value: multiple-choice, true-false, fill-in-the-blank), 
-    display of answers(id: multiple-choice-answer-container, true-false-answer-container, fill-in-the-blank-answer-container)-->
-<script src={{ url_for('static', filename='answerType.js') }} defer></script>
 <div id="add-question" class="page-body">
-	<form id="questions-container" method="POST">
-        <textarea id="question-text" name="question_text" style="width: 100%; height: 35%; text-align: left; font-size: 1.5em; border: 1px solid #000000; resize: none;" required>{{ question.question_text if question else '' }}</textarea>
+	<form id="questions-container" action="{{ url_for('add_question', quiz_id=quiz_id, question_id=question_id) if question_id is not none else url_for('add_question', quiz_id=quiz_id) }}" method="POST">
+        <textarea id="question-text" name="question_text" style="width: 100%; height: 35%; text-align: left; font-size: 1.5em; border: 1px solid #000000; resize: none;" required>{{ question.text if question else '' }}</textarea>
         <div style="display: flex; flex-direction: row;">
             <label for="answer-type" style="font-size: 1.5em; resize: none; margin-right: 10px;">Answer Type:</label>
             <select id="answer-type" name="answer_type" style="align-self: flex-end; font-size: 1.2em;" onchange="toggleAnswerContainer()" required>
-                <option value="multiple-choice" {% if question and question.answer_type == 'multiple-choice' %}selected{% endif %}>Multiple Choice</option>
-                <option value="true-false" {% if question and question.answer_type == 'true-false' %}selected{% endif %}>True/False</option>
-                <option value="fill-in-the-blank" {% if question and question.answer_type == 'fill-in-the-blank' %}selected{% endif %}>Fill in the Blank</option>
+                <option value="multiple-choice" {% if question and answer_type == 'multiple-choice' %}selected{% endif %}>Multiple Choice</option>
+                <option value="true-false" {% if question and answer_type == 'true-false' %}selected{% endif %}>True/False</option>
+                <option value="fill-in-the-blank" {% if question and answer_type == 'fill-in-the-blank' %}selected{% endif %}>Fill in the Blank</option>
             </select>
         </div>
-
         <!-- answer section -->
+        <!-- counter, length - 1 removes the always existing correct answer -->
+        <input type="hidden" id="multiple-choice-wrong-answer-total" name="multiple-choice-wrong-answer-total" value="{{ question.options|length - 1 if question and question.options and question.options|length > 0 else 1 }}">
         <div id="multiple-choice-answer-container" class="answer-container" style="display: flex;">
             <div style="display: flex; flex-direction: row; align-items: center;">
-                <label for="correct-answer" style="font-size: 1.5em; margin-right: 10px">Correct Answer: </label>
-                <textarea id="correct-answer" name="multiple-choice-correct-answer" style="resize: none; width: 80%; font-size: 1.5em; margin-right: auto;" >{{ question.mc_correct_answer if question and question.mc_correct_answer else '' }}</textarea>
+                <!-- correct answer always at index [0], then the wrong answers -->
+                <label style="font-size: 1.5em; margin-right: 10px">Correct Answer: </label>
+                <textarea name="multiple-choice-correct-answer" style="resize: none; width: 80%; font-size: 1.5em;" required>{% if question and question.options and answer_type == 'multiple-choice' %}{{ question.options[0].text }}{% endif %}</textarea>
             </div>
-            <!-- counter to keep track of total wrong answers -->
-            <input type="hidden" id="multiple-choice-wrong-answer-total" name="multiple-choice-wrong-answer-total" value="{{ question.mc_wrong_answer|length if question and question.mc_wrong_answer else 1 }}">
-            <!-- print pre existing wrong answers from edit question.wrong_answer[] ranges from 0 to 2, i (appended index) ranges from 1 to number of wrong answers -->
-            {% if question and question.mc_wrong_answer|length > 0 %}
-                {% for i in range(1, question.mc_wrong_answer|length + 1) %}
+            {% if question.options|length > 1 and answer_type == 'multiple-choice' %}
+                <!-- came from edit -->
+                {% for i in range(1, question.options|length) %}
                     <div style="display: flex; flex-direction: row; align-items: center;">
-                        <label for="wrong-answer{{i}}" style="font-size: 1.5em; margin-right: 16px;">Wrong Answer:</label>
-                        <textarea id="wrong-answer{{i}}" name="multiple-choice-wrong-answer{{i}}" style="resize: none; width: 80%; margin-right: auto; font-size: 1.5em;" >{{ question.mc_wrong_answer[i-1] }}</textarea>
-                        {% if i == question.mc_wrong_answer|length %}
-                            <button id="add-wrong-answer-button" type="button" onclick="addMultipleChoiceAnswer({{i}})" style="background-color: #FFD631; color: #ffffff; text-decoration: none; width:40px; height:40px; border-radius: 50%; border:none; font-size:2em; margin-right: auto;">+</button>
+                        <label for="wrong-answer" style="font-size: 1.5em; margin-right: 16px;">Wrong Answer:</label>
+                        <textarea id="wrong-answer" name="multiple-choice-wrong-answer{{ i }}" style="resize: none; width: 80%; margin-right: auto; font-size: 1.5em;" >{{ question.options[i].text }}</textarea>
+                        {% if i == question.options|length - 1 %}
+                            <button id="add-wrong-answer-button{{ i }}" type="button" onclick="addMultipleChoiceAnswer({{ i + 1 }})" style="background-color: #FFD631; color: #ffffff; text-decoration: none; width:40px; height:40px; border-radius: 50%; border:none; font-size:2em; margin-right: auto;">+</button>
                         {% endif %}
                     </div>
                 {% endfor %}
             {% else %}
+                <!-- came from add new -->
                 <div style="display: flex; flex-direction: row; align-items: center;">
-                    <label for="wrong-answer{{question.mc_wrong_answer|length + 1}}" style="font-size: 1.5em; margin-right: 16px;">Wrong Answer:</label>
-                    <textarea id="wrong-answer{{question.mc_wrong_answer|length + 1}}" name="multiple-choice-wrong-answer{{question.mc_wrong_answer|length + 1}}" style="resize: none; width: 80%; margin-right: auto; font-size: 1.5em;" ></textarea>
-                    <button id="add-wrong-answer-button" type="button" onclick="addMultipleChoiceAnswer({{question.mc_wrong_answer|length + 1}})" style="background-color: #FFD631; color: #ffffff; text-decoration: none; width:40px; height:40px; border-radius: 50%; border:none; font-size:2em; margin-right: auto;">+</button>
+                    <label for="wrong-answer" style="font-size: 1.5em; margin-right: 16px;">Wrong Answer:</label>
+                    <textarea id="wrong-answer" name="multiple-choice-wrong-answer1" style="resize: none; width: 80%; margin-right: auto; font-size: 1.5em;" ></textarea>
+                    <button id="add-wrong-answer-button1" type="button" onclick="addMultipleChoiceAnswer(2)" style="background-color: #FFD631; color: #ffffff; text-decoration: none; width:40px; height:40px; border-radius: 50%; border:none; font-size:2em; margin-right: auto;">+</button>
                 </div>
             {% endif %}
         </div>
 
         <div id="true-false-answer-container" class="answer-container" style="display: none;">
             <label for="true-false-answer" style="font-size: 1.5em; margin-right: 10px;">Correct Answer: </label>
-            <select id="true-false-answer" name="true_false_answer" style="font-size: 1.5em" >
-                <option value="true" {% if question and question.tf_correct_answer == 'true' %}selected{% endif %}>True</option>
-                <option value="false" {% if question and question.tf_correct_answer == 'false' %}selected{% endif %}>False</option>
+            <select id="true-false-answer" name="true_false_answer" style="font-size: 1.5em" required>
+                <!-- correct answer always appended first -->
+                <option value="true" {% if question.options and answer_type == 'true-false' and question.options[0].text | lower == 'true' %}selected{% endif %}>True</option>
+                <option value="false" {% if question.options and answer_type == 'true-false' and question.options[0].text | lower == 'false' %}selected{% endif %}>False</option>
             </select>
         </div>
 
         <div id="fill-in-the-blank-answer-container" class="answer-container" style="display: none;">
-            <!-- do the same logic as multiple-choice wrong answers -->
-            <input type="hidden" id="fill-in-the-blank-correct-keyword-total" name="fill-in-the-blank-correct-keyword-total" value="{{ question.fib_correct_answer|length if question and question.fib_correct_answer else 1 }}">
-            {% if question and question.fib_correct_answer|length > 0 %}
-                {% for i in range(1, question.fib_correct_answer|length + 1) %}
+            <input type="hidden" id="fill-in-the-blank-correct-keyword-total" name="fill-in-the-blank-correct-keyword-total" value="{{ question.answers|length if question and question.answers else 1}}">
+            {% if  question.answers|length > 0 and answer_type == 'fill-in-the-blank' %}
+                {% for i in range(0, question.answers|length) %}
                     <div style="display: flex; flex-direction: row; align-items: center;">
-                        <label for="fill-in-the-blank-answer{{i}}" style="font-size: 1.5em; margin-right: 10px;">Correct Answer: </label>
-                        <textarea id="fill-in-the-blank-answer{{i}}" name="fill_in_the_blank_answer{{i}}" style="resize: none; width: 80%; margin-right: auto; font-size: 1.5em;" >{{ question.fib_correct_answer[i - 1] }}</textarea>
-                        <button type="button" onclick="addFillInTheBlankAnswer({{i}})" style="background-color: #FFD631; color: #ffffff; text-decoration: none; width:40px; height:40px; border-radius: 50%; border:none; font-size:2em; margin-right: auto;">+</button>
+                        <label for="fill-in-the-blank-answer{{i+1}}" style="font-size: 1.5em; margin-right: 10px;">Correct Answer: </label>
+                        {% if i == 0 %}
+                            <textarea id="fill-in-the-blank-answer{{i+1}}" name="fill_in_the_blank_answer{{i+1}}" style="resize: none; width: 80%; margin-right: auto; font-size: 1.5em;" required>{{ question.answers[i] }}</textarea>
+                        {% else %}
+                            <textarea id="fill-in-the-blank-answer{{i+1}}" name="fill_in_the_blank_answer{{i+1}}" style="resize: none; width: 80%; margin-right: auto; font-size: 1.5em;" >{{ question.answers[i] }}</textarea>
+                        {% endif %}
+                        {% if i == question.answers|length - 1 %}
+                            <button type="button" onclick="addFillInTheBlankAnswer({{i+1}})" style="background-color: #FFD631; color: #ffffff; text-decoration: none; width:40px; height:40px; border-radius: 50%; border:none; font-size:2em; margin-right: auto;">+</button>
+                        {% endif %}
                     </div>
                 {% endfor %}
             {% else %}
                 <div style="display: flex; flex-direction: row; align-items: center;">
                     <label for="fill-in-the-blank-answer1" style="font-size: 1.5em; margin-right: 10px;">Correct Answer: </label>
-                    <textarea id="fill-in-the-blank-answer1" name="fill_in_the_blank_answer1" style="resize: none; width: 80%; margin-right: auto; font-size: 1.5em;" ></textarea>
-                    <button type="button" onclick="addFillInTheBlankAnswer({{question.fib_correct_answer|length + 1}})" style="background-color: #FFD631; color: #ffffff; text-decoration: none; width:40px; height:40px; border-radius: 50%; border:none; font-size:2em; margin-right: auto;">+</button>
+                    <textarea id="fill-in-the-blank-answer1" name="fill_in_the_blank_answer1" style="resize: none; width: 80%; margin-right: auto; font-size: 1.5em;" required></textarea>
+                    <button type="button" onclick="addFillInTheBlankAnswer(1)" style="background-color: #FFD631; color: #ffffff; text-decoration: none; width:40px; height:40px; border-radius: 50%; border:none; font-size:2em; margin-right: auto;">+</button>
                 </div>
             {% endif %}
         </div>
-        <button type="submit" class="buttonPadding" style="background-color: #FFD631; color: #000000; text-decoration: none; border: none;border-radius: 20px; font-size: 1.5em; margin-left: auto; margin-top: auto;">Save</button>
 
+        <button type="submit" class="buttonPadding" style="background-color: #FFD631; color: #000000; text-decoration: none; border: none;border-radius: 20px; font-size: 1.5em; margin-left: auto; margin-top: auto;">Save</button>
     </form>
 </div>
+<script src={{ url_for('static', filename='answerType.js') }} defer></script>
 {% endblock %}
+

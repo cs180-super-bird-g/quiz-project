@@ -3,7 +3,7 @@
 {% block content %}
 <!-- light blue background -->
 <div id="view-quiz" class="page-body">
-	<div id="quiz-container">
+	<div id="quiz-container" style="align-self: flex-end; justify-self:flex-end;">
 		<!-- top of the quiz -->
 		<div style="margin-left:5em; margin-bottom:5em; flex-direction: row; display: flex; width: 90%;">
 			<!-- top left info -->
@@ -26,7 +26,7 @@
 			<!-- actions doable to quiz -->
 			<div style="flex-direction: row; display: flex; align-self:flex-end; margin-left: auto;">
 				{% if user.user_id == quiz.owner_id %}
-					<a href="{{ url_for('home') }}" style="position: relative; display: inline-block;">
+					<a href="{{ url_for('create_quiz', quiz_id=quiz.quiz_id) }}" style="position: relative; display: inline-block;">
 						<p id="bookmark-text">Edit</p>
 						<image src="{{ url_for('static', filename='bookmark.svg') }}" id="bookmark"></image>
 					</a>

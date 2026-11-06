@@ -3,8 +3,9 @@
 # subfiles.
 from init import *
 from database import Quiz
+from database import Question, ChoiceOption, ChoiceQuestion, ResponseQuestion
 from database import User
-from testdir import test_data
+from testdir import create_quiz_test_data
 
 # @app.route("/favicon.ico")
 # def favicon():
@@ -26,17 +27,42 @@ def signup():
 def login():
     return render_template("_placeholder.html")
 
-@app.route("/create_quiz")
-def create_quiz():
-    quiz = session.get("question", [])
-    return render_template("_create-quiz.html", quiz=quiz)
+@app.route("/create_quiz", methods=["GET"])
+@app.route("/create_quiz/<int:quiz_id>", methods=["GET"])
+def create_quiz(quiz_id : int = None):
+    if quiz_id is not None:
+        quiz = Quiz.from_id(quiz_id)
+        if not quiz:
+            abort(404)
+        title = quiz.title
+        owner_id = quiz.owner_id
+    else: 
+        # what i tested with, make sure owner_id here = user_id of the test user in create_quiz_test_data.py
+        owner_id = 1
+        title = "New Quiz"
+        quiz = Quiz.new_quiz(title, owner_id)
+    
+    return render_template("_create-quiz.html", quiz=quiz, quiz_id=quiz.quiz_id)
 
-@app.route("/add_new_question", methods=["GET", "POST"])
-@app.route("/add_new_question/<int:question_id>", methods=["GET", "POST"])
-def add_question(question_id: int = None):
-    list_of_questions = session.get("question", [])
+@app.route("/add_new_question/<int:quiz_id>", methods=["GET", "POST"])
+@app.route("/add_new_question/<int:quiz_id>/<int:question_id>", methods=["GET", "POST"])
+def add_question(quiz_id: int, question_id: int = None):
+    
+    quiz = Quiz.from_id(quiz_id)
+    if not quiz:
+        abort(404)
+
+    answer_type = "multiple-choice"
+    list_of_questions = quiz.questions
     if question_id is not None and 0 <= question_id < len(list_of_questions):
         current_question = list_of_questions[question_id]
+        if isinstance(current_question, ResponseQuestion):
+            answer_type = "fill-in-the-blank"
+        elif isinstance(current_question, ChoiceQuestion):
+            if len(current_question.options) == 2 and {option.text.lower() for option in current_question.options} == {"true", "false"}:
+                answer_type = "true-false"
+            else:
+                answer_type = "multiple-choice"
     else:
         current_question = None
 
@@ -44,56 +70,79 @@ def add_question(question_id: int = None):
         question_text = request.form.get("question_text")
         answer_type = request.form.get("answer_type")
 
-        new_question = {
-            "question_text": question_text,
-            "answer_type": answer_type,
-            "mc_correct_answer": None,
-            "tf_correct_answer": None,
-            "fib_correct_answer": [],
-            "mc_wrong_answer": [],
-            "tf_wrong_answer": None,
-        }
-
         if answer_type == "multiple-choice":
+            new_question = ChoiceQuestion()
+            new_question.text = question_text
+            # always append correct answer first, then append wrong answers
             correct_answer = request.form.get("multiple-choice-correct-answer")
+            new_answer = ChoiceOption()
+            new_answer.text = correct_answer
+            new_answer.is_correct = True
+            new_question.options.append(new_answer)
+
             total_wrong_answers = int(request.form.get("multiple-choice-wrong-answer-total"))
             wrong_answer = [request.form.get(f"multiple-choice-wrong-answer{i}") for i in range(1, total_wrong_answers + 1)]
-            new_question["mc_correct_answer"] = correct_answer
-            new_question["mc_wrong_answer"] = wrong_answer
+            for wrong in wrong_answer:
+                if wrong:
+                    new_wrong_answer = ChoiceOption()
+                    new_wrong_answer.text = wrong
+                    new_wrong_answer.is_correct = False
+                    new_question.options.append(new_wrong_answer)
+
         elif answer_type == "true-false":
+            new_question = ChoiceQuestion()
+            new_question.text = question_text
+            correct_answer = ChoiceOption()
+            wrong_answer = ChoiceOption()
             if request.form.get("true_false_answer") == "true":
-                correct_answer = "true"
-                wrong_answer = ["false"]
+                correct_answer.text = "True"
+                correct_answer.is_correct = True
+                wrong_answer.text = "False"
+                wrong_answer.is_correct = False
             else:
-                correct_answer = "false"
-                wrong_answer = ["true"]
-            new_question["tf_correct_answer"] = correct_answer
-            new_question["tf_wrong_answer"] = wrong_answer
+                correct_answer.text = "False"
+                correct_answer.is_correct = True
+                wrong_answer.text = "True"
+                wrong_answer.is_correct = False
+
+            new_question.options.append(correct_answer)
+            new_question.options.append(wrong_answer)
+
         elif answer_type == "fill-in-the-blank":
+            new_question = ResponseQuestion()
+            new_question.text = question_text
             total_correct_keywords = int(request.form.get("fill-in-the-blank-correct-keyword-total"))
             correct_answer = [request.form.get(f"fill_in_the_blank_answer{i}") for i in range(1, total_correct_keywords + 1)]
-            new_question["fib_correct_answer"] = correct_answer
+
+            for answer in correct_answer:
+                if answer:
+                    new_question.answers.append(answer)
 
         # some logic to save new question to quiz 
         # from edit
-        list_of_questions = session.get("question", [])
         if question_id is not None and 0 <= question_id < len(list_of_questions):
-            list_of_questions[question_id] = new_question
+            quiz.questions[question_id] = new_question
         # from add
         else:
-            list_of_questions.append(new_question)
-        session["question"] = list_of_questions
+            quiz.questions.append(new_question)
+            if len(quiz.questions) > 0:
+                question_id = len(quiz.questions) + 1
 
-        return redirect(url_for("create_quiz"))
+        quiz.update_record()
+        return redirect(url_for("create_quiz", quiz_id=quiz_id))
     
-    return render_template("_add-question.html", question_id=question_id, question=current_question)
+    return render_template("_add-question.html", quiz_id=quiz_id, question_id=question_id, question=current_question, answer_type=answer_type)
 
-@app.route("/delete_question/<int:question_id>", methods=["POST"])
-def delete_question(question_id: int):
-    list_of_questions = session.get("question", [])
+@app.route("/delete_question/<int:quiz_id>/<int:question_id>", methods=["POST"])
+def delete_question(quiz_id: int, question_id: int):
+    quiz = Quiz.from_id(quiz_id)
+    if not quiz:
+        abort(404)
+    list_of_questions = quiz.questions
     new_list_of_questions = [q for i, q in enumerate(list_of_questions, start=1) if i != question_id]
-    session["question"] = new_list_of_questions
-    return redirect(url_for("create_quiz"))
+    quiz.questions = new_list_of_questions
+    quiz.update_record()
+    return redirect(url_for("create_quiz", quiz_id=quiz_id))
 
 # not an actual usable function
 def get_session_user()-> User:
