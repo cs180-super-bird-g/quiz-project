@@ -4,6 +4,9 @@
 from init import *
 from database import Quiz
 from database import User
+from api import auth
+from data_common import AuthorityEnum
+from database_functions import get_provider
 
 # @app.route("/favicon.ico")
 # def favicon():
@@ -15,35 +18,49 @@ def index():
 
 @app.route("/home")
 def home():
-    return render_template("_placeholder.html")
+    return render_template("_placeholder.html", user=get_session_user())
 
 @app.route("/signup")
 def signup():
-    return render_template("_placeholder.html")
+    return render_template("register.html", user=get_session_user())
 
 @app.route("/login")
 def login():
-    return render_template("auth_demo.html")
+    return render_template("login.html", user = get_session_user() )
+@app.route("/logout")
+def logout():
+    resp = make_response(redirect(url_for("home")))
+    resp.delete_cookie('auth')
+    return resp
 
 @app.route("/create_quiz")
 def create_quiz():
-    return render_template("_placeholder.html")
+    return render_template("_placeholder.html",user=get_session_user())
 
-# not an actual usable function
-def get_session_user()-> User:
-    user = User()
+def get_guest_user() -> User:
+    u = User()
+    u.user_id = 0
+    u.name = "Guest"
+    u.authority = AuthorityEnum.GUEST
+    return u
 
-    user.user_id = 1
-    user.name = "Mock"
-    user.time_created = int()
-    user.settings = {}
-    user.authority = 1
+def get_session_user()-> User | None:
+    token = request.cookies.get('auth')
+    if token is None:
+        return get_guest_user()
+    token = auth.token_hash(token)
+    user = get_provider().get_user_by_token(token)
 
-    return user
+    # TODO: Remove this after API User handling is refactored
+    if (user is None):
+        return get_guest_user()
+    if not (user is User):
+        user = User.from_id(user['UserId'])
+
+    return user # type: ignore
 
 @app.route("/view_quiz/<quiz_id>")
 def view_quiz(quiz_id : int):
-    # this like doesn't work for now
     quiz = Quiz.from_id(quiz_id)
     if quiz is None:
         abort(404)
