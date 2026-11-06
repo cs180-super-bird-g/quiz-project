@@ -5,7 +5,6 @@ from init import *
 from database import Quiz
 from database import Question, ChoiceOption, ChoiceQuestion, ResponseQuestion
 from database import User
-from testdir import create_quiz_test_data
 
 # @app.route("/favicon.ico")
 # def favicon():
@@ -41,8 +40,20 @@ def create_quiz(quiz_id : int = None):
         owner_id = 1
         title = "New Quiz"
         quiz = Quiz.new_quiz(title, owner_id)
-    
+        return redirect(url_for("create_quiz", quiz_id=quiz.quiz_id))
     return render_template("_create-quiz.html", quiz=quiz, quiz_id=quiz.quiz_id)
+
+@app.route("/create_quiz/<int:quiz_id>/update_title", methods=["POST"])
+def update_quiz_title(quiz_id: int):
+    quiz = Quiz.from_id(quiz_id)
+    if not quiz:
+        abort(404)
+
+    new_title = request.form.get("quiz-title")
+    if new_title:
+        quiz.title = new_title
+        quiz.update_record()
+    return redirect(url_for("create_quiz", quiz_id=quiz_id))
 
 @app.route("/add_new_question/<int:quiz_id>", methods=["GET", "POST"])
 @app.route("/add_new_question/<int:quiz_id>/<int:question_id>", methods=["GET", "POST"])
