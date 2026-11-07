@@ -1,10 +1,15 @@
-# File containing top-level interfaces for interacting with the database.
-# Can be split into multiple files but importing this file should also load all
-# subfiles.
-from init import *
-from data_common import *
-from data_user import User
+"""Shared database access for API routes and model classes."""
+from data_common import AuthorityEnum, VisibilityEnum
+from data_question import ChoiceOption, ChoiceQuestion, Question, ResponseQuestion
 from data_quiz import Quiz
-from data_question import *
-# from database_provider import DatabaseProvider
-# database providers
+from data_user import User
+from database_functions import close_database, get_provider
+from init import app
+
+
+def get_db():
+    """Expose the shared connection for initialization and database assertions."""
+    return get_provider().connection
+
+
+app.teardown_appcontext(close_database)

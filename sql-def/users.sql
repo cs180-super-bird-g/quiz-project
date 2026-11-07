@@ -1,8 +1,10 @@
-CREATE TABLE Users (
-    UserId       INT IDENTITY PRIMARY KEY,
-    Name         TEXT NOT NULL,
+CREATE TABLE IF NOT EXISTS Users (
+    UserId INTEGER PRIMARY KEY AUTOINCREMENT,
+    Name TEXT NOT NULL COLLATE NOCASE UNIQUE,
+    Email TEXT NOT NULL DEFAULT '',
     PasswordHash TEXT NOT NULL,
-    TimeCreated  INT,
-    Settings     TEXT,
-    Authority    INT
+    Token TEXT NOT NULL DEFAULT '',
+    TimeCreated INTEGER NOT NULL,
+    Settings TEXT NOT NULL DEFAULT '{}',
+    Authority INTEGER NOT NULL DEFAULT 1 CHECK (Authority IN (0, 1, 2))
 );

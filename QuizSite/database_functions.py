@@ -1,17 +1,28 @@
-from init import *
+"""Resolve the database provider for the current Flask context."""
+from pathlib import Path
+
+from flask import current_app, g
+from werkzeug.local import LocalProxy
+
 from database_providers.sqlite import SqliteProvider
-from database_provider import DatabaseProvider
-# could be fully dynamic but that is messy in python
 
-provider : DatabaseProvider
 
-def connect_database():
-    global provider
-    """Initializes database connection using the configured provider"""
-    match config['DATABASE_PROVIDER']:
-        case 'sqlite':
-            provider = SqliteProvider()
-        case _:
-            pass # invalid
+def get_provider():
+    if 'database_provider' not in g:
+        if current_app.config.get('DATABASE_PROVIDER', 'sqlite') != 'sqlite':
+            raise ValueError('Unsupported database provider')
+        path = current_app.config.get(
+            'DATABASE', str(Path(current_app.root_path) / 'db' / 'db.sqlite')
+        )
+        g.database_provider = SqliteProvider(path)
+    return g.database_provider
 
-connect_database()
+
+provider = LocalProxy(get_provider)
+connect_database = get_provider
+
+
+def close_database(error=None):
+    instance = g.pop('database_provider', None)
+    if instance is not None:
+        instance.close()

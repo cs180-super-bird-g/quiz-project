@@ -1,55 +1,58 @@
+storage:
+  - SQLite; default file: QuizSite/db/db.sqlite (ignored by git)
+  - Flask DATABASE config overrides the path.
+  - Both model classes and API routes use database_functions.get_provider().
+  - One connection per Flask context; foreign keys enabled.
+  - Write transactions include authentication, validation, and all related writes.
+  - Table definitions: sql-def/users.sql and sql-def/quizes.sql.
+  - JSON fields are stored as TEXT; enum values are stored as integers.
+
 enum:
-  - authority_enum:
-      - GUEST    ; no account
-      - USER     ; default account authority
-      - ADMIN
-  - visibility_enum:
-      - PRIVATE  ; can only be seen by the owner
-      - UNLISTED ; can be linked to but does not appear in searches
-      - PUBLIC   ; fully public
-tables: 
-  - Users 
-    ; Stores information needed on user accounts
-      - UserId         ( int <unique> )
-      - Token          ( string ) ; API token? (TBD)
-      - Name           ( string )
-      - PasswordHash   ( ? )      ; Password/password hash/exact method TBD
-      - TimeCreated    ( int )
-      - Settings       ( json )
-        schema: <TBD>  
-      - Authority      ( authority_enum )
-  - Quizes 
-      - QuizId         ( int <unique> )
-      - Title          ( string )
-      - Description    ( string )
-      - OwnerId        ( int [user:id] )
-      - TimeCreated    ( int )
-      - TimeUpdated    ( int )
-      - Visibility     ( visibility_enum )
-      - Views          ( int )
-      - PracticePlays  ( int )
-      - QuizData       ( json )
+  - Authority: GUEST = 0, USER = 1, ADMIN = 2
+  - Visibility: PRIVATE = 0, UNLISTED = 1, PUBLIC = 2
+
+tables:
+  - Users
+      - UserId       (integer primary key)
+      - Name         (text, required, unique case-insensitively)
+      - Email        (text; default empty for existing users; non-empty emails unique case-insensitively)
+      - PasswordHash (text, salted bcrypt; existing scrypt hashes supported)
+      - Token        (text, SHA-256 hash of bearer token; empty when logged out)
+      - TimeCreated  (integer Unix timestamp)
+      - Settings     (JSON object; default {})
+      - Authority    (integer; default USER)
+  - Quizes
+      - QuizId        (integer primary key)
+      - Title         (text, required)
+      - Description   (text; default empty)
+      - OwnerId       (integer referencing Users.UserId)
+      - TimeCreated   (integer Unix timestamp)
+      - TimeUpdated   (integer Unix timestamp)
+      - Visibility    (integer; default PRIVATE)
+      - Views         (integer; default 0)
+      - PracticePlays (integer; default 0)
+      - QuizData      (JSON object; default {"questions": []})
         schema:
-          {
-            questions = [
-              {
-                ; types: "choice", "response"
-                type = <str>,
-                text = <str>,
-                ; choices field is for "choice" type
-                ?choices = [{text = <str>, is_correct = <bool>}],
-                ; answer field is for "response" type
-                ; each is a regex
-                ?answers = [<str>],
-                ; if the question has a unique time limit
-                ?time = <int>, 
-                ; if the question should give a set number of points
-                ?value = <int>
-              }, ...
-            ]
-          }
+          {"questions": [
+            {"keyword": "choice", "text": "Question?",
+             "options": [{"text": "Answer", "is_correct": true}]},
+            {"keyword": "response", "text": "Question?", "answers": ["^answer$"]}
+          ]}
+        Each question may also have positive integer time and value fields.
   - tag_map
-    ; feature suggested by the TA that can be implemented as an extension
-    ; it maps tag strings to quiz IDs for searching
-    - tag     ( string )
-    - quiz_id ( int [quiz:id] )
+      - tag     (text)
+      - quiz_id (integer referencing Quizes.QuizId)
+      - Primary key: (tag, quiz_id)
+
+rules:
+  - Registration sets Authority to USER. A client cannot set it.
+  - One active token per user; only non-empty Token values must be unique.
+  - Login replaces Token; logout and password changes clear it.
+  - Refuse account deletion while any owned quizzes remain.
+  - Quiz deletion also deletes its tag_map entries.
+  - Model metadata edits do not overwrite view/practice counters.
+  - HTTP quiz JSON uses quiz_id and top-level questions, not QuizData.
+
+compatibility:
+  - Existing databases gain missing Token/Email columns plus username/token/email indexes on open.
+  - Existing duplicate case-insensitive names must be resolved first.

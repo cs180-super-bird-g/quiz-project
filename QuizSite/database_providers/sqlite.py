@@ -1,164 +1,211 @@
-import sys
-import json
-import random
-sys.path.append("../") 
-from init import *
-from data_common import *
-from database_provider import DatabaseProvider
+"""SQLite implementation of the database provider interface."""
 
+from contextlib import contextmanager
+import json
+from pathlib import Path
 import sqlite3
 
-DB_PATH = "db/db.sqlite"
+from data_common import AuthorityEnum, VisibilityEnum
+from database_provider import DatabaseProvider
+
+SCHEMA_DIRECTORY = Path(__file__).resolve().parents[2] / 'sql-def'
+
 
 class SqliteProvider(DatabaseProvider):
-    connection : sqlite3.Connection
-    def __init__(self):
-        super().__init__()
-        self.connection = sqlite3.connect(DB_PATH)
+    def __init__(self, path):
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        self.connection = sqlite3.connect(path)
         self.connection.row_factory = sqlite3.Row
-        self.connection.autocommit = True
-        print(f"SQLITE db connected")
-    def __del__(self):
+        self.connection.execute('PRAGMA foreign_keys = ON')
+        try:
+            self.initialize_schema()
+        except Exception:
+            self.connection.close()
+            raise
+
+    def close(self):
         self.connection.close()
-    @staticmethod
-    def row_to_dict(row : sqlite3.Row) -> dict:
-        """Converts the sqlite3.Row to a plain dictionary where each column name is a key"""
-        d = {}
-        for key in row.keys():
-            d[key] = row[key]
-        return d
-    def get_user_data(self, user_id : int) -> dict:
-        cursor = self.connection.cursor()
-        cursor.execute("SELECT * FROM Users WHERE UserId = ?",(user_id,))
-        r = cursor.fetchone()
-        if (r is None):
-            raise ValueError
 
-        d = self.row_to_dict(r)
-        # update the types of certain values
-        d['Authority'] = AuthorityEnum(d['Authority'])
-        d['Settings'] = json.loads(d['Settings'])
+    def initialize_schema(self):
+        columns = {row['name'] for row in self.connection.execute('PRAGMA table_info(Users)')}
+        if columns and 'UserId' not in columns:
+            raise RuntimeError('Unsupported Users schema: expected a UserId column')
+        for name in ('users.sql', 'quizes.sql'):
+            self.connection.executescript((SCHEMA_DIRECTORY / name).read_text())
+        with self.transaction():
+            # Add authentication fields when opening an existing database.
+            if columns and 'Token' not in columns:
+                self.connection.execute("ALTER TABLE Users ADD COLUMN Token TEXT NOT NULL DEFAULT ''")
+            if columns and 'Email' not in columns:
+                self.connection.execute("ALTER TABLE Users ADD COLUMN Email TEXT NOT NULL DEFAULT ''")
+            self.connection.execute(
+                "CREATE UNIQUE INDEX IF NOT EXISTS users_email ON Users(Email COLLATE NOCASE) WHERE Email != ''"
+            )
+            self.connection.execute(
+                'CREATE UNIQUE INDEX IF NOT EXISTS users_name ON Users(Name COLLATE NOCASE)'
+            )
+            self.connection.execute(
+                "CREATE UNIQUE INDEX IF NOT EXISTS users_token ON Users(Token) WHERE Token != ''"
+            )
 
-        cursor.close()
-        return d
-    def get_quiz_data(self, quiz_id : int) -> dict:
-        cursor = self.connection.cursor()
-        cursor.execute("SELECT * FROM Quizes WHERE QuizId = ?",(quiz_id,))
-        r = cursor.fetchone()
-        if (r is None):
-            raise ValueError
+    @contextmanager
+    def transaction(self):
+        """Model writes can join the transaction already opened by an API route."""
+        if self.connection.in_transaction:
+            yield
+        else:
+            with self.connection:
+                self.connection.execute('BEGIN IMMEDIATE')
+                yield
 
-        d = self.row_to_dict(r)
-        # update the types of certain values
-        d['Visibility'] = VisibilityEnum(d['Visibility'])
-        d['QuizData'] = json.loads(d['QuizData'])
+    def user_row(self, row):
+        if row is None:
+            return None
+        data = dict(row)
+        data['Settings'] = json.loads(data['Settings'])
+        data['Authority'] = AuthorityEnum(data['Authority'])
+        return data
 
-        cursor.close()
-        return d
-    def update_user_data(self, user_id : int, values : dict):
-        query = """
-        UPDATE Users
-        SET
-            Name = :Name,
-            Settings = :Settings,
-            Authority = :Authority
-        WHERE UserId = :UserId
-        """
-        values['UserId'] = user_id
+    def quiz_row(self, row):
+        if row is None:
+            return None
+        data = dict(row)
+        data['QuizData'] = json.loads(data['QuizData'])
+        data['Visibility'] = VisibilityEnum(data['Visibility'])
+        return data
 
-        cursor = self.connection.cursor()
-        cursor.execute(query,values)
+    def get_user_data(self, user_id):
+        data = self.user_row(self.connection.execute(
+            'SELECT * FROM Users WHERE UserId = ?', (user_id,)
+        ).fetchone())
+        if data is None:
+            raise ValueError('User not found')
+        return data
 
-        cursor.close()
-    def update_quiz_data(self, quiz_id : int, values : dict):
-        query = """
-        UPDATE Quizes 
-        SET
-            Title = :Title, 
-            Description = :Description,
-            OwnerId = :OwnerId,
-            TimeUpdated = :TimeUpdated,
-            Visibility = :Visibility,
-            QuizData = :QuizData
-        WHERE QuizId = :QuizId;
-        """
-        values['QuizId'] = quiz_id
+    def get_user_by_name(self, name):
+        return self.user_row(self.connection.execute(
+            'SELECT * FROM Users WHERE Name = ? COLLATE NOCASE', (name,)
+        ).fetchone())
 
-        cursor = self.connection.cursor()
-        cursor.execute(query,values)
+    def get_user_by_email(self, email):
+        return self.user_row(self.connection.execute(
+            "SELECT * FROM Users WHERE Email = ? COLLATE NOCASE AND Email != ''", (email,)
+        ).fetchone())
 
-        cursor.close()
-    def new_user_data(self, data : dict) -> int:
-        cursor = self.connection.cursor()
-        user_id : int = 0
-        # Get random unused ID
-        while True:
-            user_id = random.randint(1,0xffff)
-            cursor.execute("SELECT * FROM Users WHERE UserId = ?",(user_id,))
-            r = cursor.fetchone()
-            if (r is None):
-                break
-        data['UserId'] = user_id
-        query = """
-        INSERT INTO Users(UserId, Name, PasswordHash, TimeCreated, Settings, Authority)
-        VALUES (:UserId, :Name, :PasswordHash, :TimeCreated, :Settings, :Authority);
-        """
-        cursor.execute(query,data)
+    def get_user_by_token(self, digest):
+        return self.user_row(self.connection.execute(
+            "SELECT * FROM Users WHERE Token = ? AND Token != ''", (digest,)
+        ).fetchone())
 
-        cursor.close()
+    def get_quiz_data(self, quiz_id):
+        data = self.quiz_row(self.connection.execute(
+            'SELECT * FROM Quizes WHERE QuizId = ?', (quiz_id,)
+        ).fetchone())
+        if data is None:
+            raise ValueError('Quiz not found')
+        return data
 
+    def list_public_quizzes(self):
+        rows = self.connection.execute(
+            'SELECT * FROM Quizes WHERE Visibility = ? ORDER BY QuizId',
+            (VisibilityEnum.PUBLIC,),
+        ).fetchall()
+        return [self.quiz_row(row) for row in rows]
+
+    def next_id(self, table, column):
+        # Names here come only from the two fixed call sites below.
+        next_id = self.connection.execute(
+            f'SELECT COALESCE(MAX({column}), 0) + 1 FROM {table}'
+        ).fetchone()[0]
+        has_sequence = self.connection.execute(
+            "SELECT 1 FROM sqlite_master WHERE name = 'sqlite_sequence'"
+        ).fetchone()
+        if has_sequence:
+            sequence = self.connection.execute(
+                'SELECT seq FROM sqlite_sequence WHERE name = ?', (table,)
+            ).fetchone()
+            if sequence:
+                next_id = max(next_id, sequence[0] + 1)
+        return next_id
+
+    def new_user_data(self, data):
+        with self.transaction():
+            # Explicit IDs also support INT IDENTITY SQLite tables.
+            user_id = self.next_id('Users', 'UserId')
+            self.connection.execute(
+                '''INSERT INTO Users
+                   (UserId, Name, Email, PasswordHash, TimeCreated, Settings, Authority)
+                   VALUES (:UserId, :Name, :Email, :PasswordHash, :TimeCreated, :Settings, :Authority)''',
+                {'Email': '', **data, 'UserId': user_id},
+            )
         return user_id
-    def new_quiz_data(self, data : dict) -> int:
-        cursor = self.connection.cursor()
-        quiz_id : int = 0
-        # Get random unused ID
-        while True:
-            quiz_id = random.randint(1,0xffff)
-            cursor.execute("SELECT * FROM Quizes WHERE QuizId = ?",(quiz_id,))
-            r = cursor.fetchone()
-            if (r is None):
-                break
-        data['QuizId'] = quiz_id
-        query = """
-        INSERT INTO Quizes(QuizId, Title, Description, OwnerId, TimeCreated, TimeUpdated,
-            Visibility, Views, PracticePlays, QuizData)
-        VALUES (:QuizId, :Title, :Description, :OwnerId, :TimeCreated, :TimeUpdated,
-            :Visibility, :Views, :PracticePlays, :QuizData);
-        """
-        cursor.execute(query,data)
 
-        cursor.close()
-
+    def new_quiz_data(self, data):
+        with self.transaction():
+            quiz_id = self.next_id('Quizes', 'QuizId')
+            self.connection.execute(
+                '''INSERT INTO Quizes (QuizId, Title, Description, OwnerId, TimeCreated,
+                   TimeUpdated, Visibility, Views, PracticePlays, QuizData)
+                   VALUES (:QuizId, :Title, :Description, :OwnerId, :TimeCreated,
+                   :TimeUpdated, :Visibility, :Views, :PracticePlays, :QuizData)''',
+                {**data, 'QuizId': quiz_id},
+            )
         return quiz_id
-    def increment_quiz_views(self, quiz_id : int):
-        cursor = self.connection.cursor()
 
-        query = """
-        UPDATE Quizes
-        SET
-            Views = Views + 1
-        WHERE QuizId = ?
-        """
+    def update_user_data(self, user_id, values):
+        with self.transaction():
+            self.connection.execute(
+                '''UPDATE Users SET Name = :Name, Settings = :Settings,
+                   Authority = :Authority WHERE UserId = :UserId''',
+                {**values, 'UserId': user_id},
+            )
 
-        cursor.execute(query,(quiz_id,))
+    def update_account(self, user_id, name, password_hash, token, email):
+        with self.transaction():
+            self.connection.execute(
+                'UPDATE Users SET Name = ?, PasswordHash = ?, Token = ?, Email = ? WHERE UserId = ?',
+                (name, password_hash, token, email, user_id),
+            )
 
-        if (cursor.rowcount < 1):
-            raise ValueError
+    def set_user_token(self, user_id, token):
+        with self.transaction():
+            self.connection.execute('UPDATE Users SET Token = ? WHERE UserId = ?', (token, user_id))
 
-        cursor.close()
-    def increment_quiz_practice_plays(self, quiz_id : int):
-        cursor = self.connection.cursor()
+    def user_has_quizzes(self, user_id):
+        return self.connection.execute(
+            'SELECT 1 FROM Quizes WHERE OwnerId = ? LIMIT 1', (user_id,)
+        ).fetchone() is not None
 
-        query = """
-        UPDATE Quizes
-        SET
-            PracticePlays = PracticePlays + 1
-        WHERE QuizId = ?
-        """
+    def delete_user(self, user_id):
+        with self.transaction():
+            self.connection.execute('DELETE FROM Users WHERE UserId = ?', (user_id,))
 
-        cursor.execute(query,(quiz_id,))
+    def update_quiz_data(self, quiz_id, values):
+        with self.transaction():
+            self.connection.execute(
+                '''UPDATE Quizes SET Title = :Title, Description = :Description,
+                   OwnerId = :OwnerId, TimeUpdated = :TimeUpdated, Visibility = :Visibility,
+                   QuizData = :QuizData WHERE QuizId = :QuizId''',
+                {**values, 'QuizId': quiz_id},
+            )
 
-        if (cursor.rowcount < 1):
-            raise ValueError
+    def delete_quiz(self, quiz_id):
+        with self.transaction():
+            self.connection.execute('DELETE FROM tag_map WHERE quiz_id = ?', (quiz_id,))
+            self.connection.execute('DELETE FROM Quizes WHERE QuizId = ?', (quiz_id,))
 
-        cursor.close()
+    def increment_quiz_views(self, quiz_id):
+        with self.transaction():
+            cursor = self.connection.execute(
+                'UPDATE Quizes SET Views = Views + 1 WHERE QuizId = ?', (quiz_id,)
+            )
+            if cursor.rowcount == 0:
+                raise ValueError('Quiz not found')
+
+    def increment_quiz_practice_plays(self, quiz_id):
+        with self.transaction():
+            cursor = self.connection.execute(
+                'UPDATE Quizes SET PracticePlays = PracticePlays + 1 WHERE QuizId = ?', (quiz_id,)
+            )
+            if cursor.rowcount == 0:
+                raise ValueError('Quiz not found')

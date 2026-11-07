@@ -1,39 +1,23 @@
-#pyodbc connects python to database & bcrypt is hash library
-import pyodbc
-import bcrypt
+"""Login helpers using the shared database provider."""
+import time
 import password
 
-#SERVER CONNECTION GOES HERE (also connect to users.sql)
 
-def registerUser(username, plainPass):
-    #utf-8 necessary bc bcrypt only works on bytes
-    hashStr = password.hashPass(username, plainPass)
-
-    #trycatch logic assisted by chatgpt
-    try:
-        sql = "INSERT INTO Users (Username, PasswordHash) VALUES (?, ?)"
-        parameters = (username, hashStr)
-
-        cursor.execute(sql, params)
-        conn.commit()
-        print(f"user ' {username}' registered success")
-    except pyodbc.IntegrityError:
-        print("username already exists")
+def registerUser(username, plainPass, provider, email=''):
+    user_id = provider.new_user_data({
+        'Name': username,
+        'Email': email,
+        'PasswordHash': password.hashPass(plainPass),
+        'TimeCreated': int(time.time()),
+        'Settings': '{}',
+        'Authority': 1,
+    })
+    return provider.get_user_data(user_id)
 
 
-def loginUser(username, plainPass):
-    #sql logic, lookup username
-    cursor.execute("SELECT PasswordHash FROM Users WHERE Username = ?", (username))
-    row = cursor.fetchone()
-
-    if row is None: #validate username
-        print("invalid username/password")
-        return False;
-
-    storeHash = row[0]#extract hash & compare
-    if password.verifyPass(username, storeHash):
-        print("login success")
-        return True
-    else:
-        print("invalid username/pass")
-        return False
+def loginUser(identifier, plainPass, provider, *, by_email=False):
+    user = (provider.get_user_by_email(identifier) if by_email
+            else provider.get_user_by_name(identifier))
+    if user is None or not password.verifyPass(plainPass, user['PasswordHash']):
+        return None
+    return user

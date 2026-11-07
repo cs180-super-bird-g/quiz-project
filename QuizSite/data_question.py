@@ -39,6 +39,9 @@ class Question():
         question = Question()
         question.text = question_dict['text']
         question.keyword = question_dict['keyword']
+        for field in ('time', 'value'):
+            if field in question_dict:
+                setattr(question, field, question_dict[field])
         return question
     @staticmethod
     def from_json(question_json : str) -> 'Question':
@@ -47,13 +50,16 @@ class Question():
         d = json.loads(question_json)
         return Question.from_dict(d)
     def to_dict(self) -> dict:
-        """Returns a dictionary serialization of the question.""" 
+        """Returns a dictionary serialization of the question."""
         d = {}
         d['text'] = self.text
         d['keyword'] = self.keyword
+        for field in ('time', 'value'):
+            if hasattr(self, field):
+                d[field] = getattr(self, field)
         return d
     def to_json(self) -> str:
-        """Returns a json serialization of the question.""" 
+        """Returns a json serialization of the question."""
         return json.dumps(self.to_dict())
     @staticmethod
     def get_question_type_list() -> list:
@@ -80,6 +86,9 @@ class ChoiceQuestion(Question):
         question.options = []
         for option in question_dict['options']:
             question.options.append(ChoiceOption.from_dict(option))
+        for field in ('time', 'value'):
+            if field in question_dict:
+                setattr(question, field, question_dict[field])
         return question
     def to_dict(self) -> dict:
         d = {}
@@ -89,6 +98,9 @@ class ChoiceQuestion(Question):
         for option in self.options:
             options.append(option.to_dict())
         d['options'] = options
+        for field in ('time', 'value'):
+            if hasattr(self, field):
+                d[field] = getattr(self, field)
         return d
 
 class ResponseQuestion(Question):
@@ -110,10 +122,16 @@ class ResponseQuestion(Question):
         question.text = question_dict['text']
         question.keyword = question_dict['keyword']
         question.answers = question_dict['answers']
+        for field in ('time', 'value'):
+            if field in question_dict:
+                setattr(question, field, question_dict[field])
         return question
     def to_dict(self) -> dict:
         d = {}
         d['text'] = self.text
         d['keyword'] = self.keyword
         d['answers'] = self.answers
+        for field in ('time', 'value'):
+            if hasattr(self, field):
+                d[field] = getattr(self, field)
         return d
