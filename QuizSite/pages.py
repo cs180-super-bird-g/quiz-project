@@ -2,7 +2,7 @@
 # Can be split into multiple files but importing this file should also load all
 # subfiles.
 from init import *
-from database import Quiz
+from database import Quiz, VisibilityEnum
 from database import Question, ChoiceOption, ChoiceQuestion, ResponseQuestion
 from database import User
 
@@ -27,33 +27,33 @@ def login():
     return render_template("auth_demo.html")
 
 @app.route("/create_quiz", methods=["GET"])
-@app.route("/create_quiz/<int:quiz_id>", methods=["GET"])
-def create_quiz(quiz_id : int = None):
-    if quiz_id is not None:
-        quiz = Quiz.from_id(quiz_id)
-        if not quiz:
-            abort(404)
-        title = quiz.title
-        owner_id = quiz.owner_id
-    else: 
-        # what i tested with, make sure owner_id here = user_id of the test user in create_quiz_test_data.py
-        owner_id = 1
-        title = "New Quiz"
-        quiz = Quiz.new_quiz(title, owner_id)
-        return redirect(url_for("create_quiz", quiz_id=quiz.quiz_id))
-    return render_template("_create-quiz.html", quiz=quiz, quiz_id=quiz.quiz_id)
+def create_quiz():
+    # what i tested with, make sure owner_id here = user_id of the test user in create_quiz_test_data.py
+    owner_id = 1
+    title = "New Quiz"
+    quiz = Quiz.new_quiz(title, owner_id)
+    quiz.visibility = VisibilityEnum.PRIVATE
+    quiz.update_record()
+    return redirect(url_for("edit_quiz", quiz_id=quiz.quiz_id))
 
-@app.route("/create_quiz/<int:quiz_id>/update_title", methods=["POST"])
-def update_quiz_title(quiz_id: int):
+@app.route("/edit_quiz/<int:quiz_id>", methods=["GET", "POST"])
+def edit_quiz(quiz_id : int = None):
+    
     quiz = Quiz.from_id(quiz_id)
     if not quiz:
         abort(404)
 
-    new_title = request.form.get("quiz-title")
-    if new_title:
-        quiz.title = new_title
-        quiz.update_record()
-    return redirect(url_for("create_quiz", quiz_id=quiz_id))
+    if request.method == "POST":
+        new_title = request.form.get("quiz-title")
+        if new_title:
+            quiz.title = new_title
+            quiz.update_record()
+        new_visibility = request.form.get("quiz-visibility")
+        if new_visibility:
+            quiz.visibility = VisibilityEnum[new_visibility]
+            quiz.update_record()
+            return redirect(url_for("view_quiz", quiz_id=quiz_id))
+    return render_template("_edit-quiz.html", quiz=quiz, quiz_id=quiz.quiz_id)
 
 @app.route("/add_new_question/<int:quiz_id>", methods=["GET", "POST"])
 @app.route("/add_new_question/<int:quiz_id>/<int:question_id>", methods=["GET", "POST"])
@@ -140,7 +140,7 @@ def add_question(quiz_id: int, question_id: int = None):
                 question_id = len(quiz.questions) + 1
 
         quiz.update_record()
-        return redirect(url_for("create_quiz", quiz_id=quiz_id))
+        return redirect(url_for("edit_quiz", quiz_id=quiz_id))
     
     return render_template("_add-question.html", quiz_id=quiz_id, question_id=question_id, question=current_question, answer_type=answer_type)
 
@@ -153,7 +153,7 @@ def delete_question(quiz_id: int, question_id: int):
     new_list_of_questions = [q for i, q in enumerate(list_of_questions, start=1) if i != question_id]
     quiz.questions = new_list_of_questions
     quiz.update_record()
-    return redirect(url_for("create_quiz", quiz_id=quiz_id))
+    return redirect(url_for("edit_quiz", quiz_id=quiz_id))
 
 # not an actual usable function
 def get_session_user()-> User:
