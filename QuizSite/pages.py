@@ -41,8 +41,8 @@ def logout():
 
 @app.route("/create_quiz", methods=["GET"])
 def create_quiz():
-    # what i tested with, make sure owner_id here = user_id of the test user in create_quiz_test_data.py
-    owner_id = 1
+    user = get_session_user()
+    owner_id = user.user_id
     title = "New Quiz"
     quiz = Quiz.new_quiz(title, owner_id)
     quiz.visibility = VisibilityEnum.PRIVATE
