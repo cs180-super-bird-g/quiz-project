@@ -9,6 +9,11 @@ from api import auth
 from data_common import AuthorityEnum
 from database_functions import get_provider
 
+def render_base_template(template_name : str, **kwargs):
+    """Renders a template while also including common information"""
+    user = get_session_user()
+    return render_template(template_name, user=user, **kwargs)
+
 # @app.route("/favicon.ico")
 # def favicon():
 #     return send_file("static/favicon.ico","image/vnd.microsoft.icon")
@@ -19,15 +24,15 @@ def index():
 
 @app.route("/home")
 def home():
-    return render_template("_placeholder.html", user=get_session_user())
+    return render_base_template("_placeholder.html")
 
 @app.route("/signup")
 def signup():
-    return render_template("register.html", user=get_session_user())
+    return render_base_template("register.html")
 
 @app.route("/login")
 def login():
-    return render_template("login.html", user = get_session_user() )
+    return render_base_template("login.html" )
 @app.route("/logout")
 def logout():
     resp = make_response(redirect(url_for("home")))
@@ -61,7 +66,7 @@ def edit_quiz(quiz_id : int = None):
             quiz.visibility = VisibilityEnum[new_visibility]
             quiz.update_record()
             return redirect(url_for("view_quiz", quiz_id=quiz_id))
-    return render_template("_edit-quiz.html", quiz=quiz, quiz_id=quiz.quiz_id)
+    return render_base_template("_edit-quiz.html", quiz=quiz, quiz_id=quiz.quiz_id)
 
 @app.route("/add_new_question/<int:quiz_id>", methods=["GET", "POST"])
 @app.route("/add_new_question/<int:quiz_id>/<int:question_id>", methods=["GET", "POST"])
@@ -150,7 +155,7 @@ def add_question(quiz_id: int, question_id: int = None):
         quiz.update_record()
         return redirect(url_for("edit_quiz", quiz_id=quiz_id))
     
-    return render_template("_add-question.html", quiz_id=quiz_id, question_id=question_id, question=current_question, answer_type=answer_type)
+    return render_base_template("_add-question.html", quiz_id=quiz_id, question_id=question_id, question=current_question, answer_type=answer_type)
 
 @app.route("/delete_question/<int:quiz_id>/<int:question_id>", methods=["POST"])
 def delete_question(quiz_id: int, question_id: int):
@@ -190,7 +195,6 @@ def view_quiz(quiz_id : int):
     quiz = Quiz.from_id(quiz_id)
     if quiz is None:
         abort(404)
-    user = get_session_user()
     owner = User.from_id(quiz.owner_id)
-    return render_template("_view-quiz.html", quiz=quiz, owner=owner, user=user)
+    return render_base_template("_view-quiz.html", quiz=quiz, owner=owner)
 
