@@ -55,6 +55,9 @@ def edit_quiz(quiz_id : int = None):
     quiz = Quiz.from_id(quiz_id)
     if not quiz:
         abort(404)
+    user = get_session_user()
+    if (quiz.owner_id != user.user_id):
+        abort(403)
 
     if request.method == "POST":
         new_title = request.form.get("quiz-title")
@@ -75,6 +78,9 @@ def add_question(quiz_id: int, question_id: int = None):
     quiz = Quiz.from_id(quiz_id)
     if not quiz:
         abort(404)
+    user = get_session_user()
+    if (quiz.owner_id != user.user_id):
+        abort(403)
 
     answer_type = "multiple-choice"
     list_of_questions = quiz.questions
@@ -162,6 +168,9 @@ def delete_question(quiz_id: int, question_id: int):
     quiz = Quiz.from_id(quiz_id)
     if not quiz:
         abort(404)
+    user = get_session_user()
+    if (quiz.owner_id != user.user_id):
+        abort(403)
     list_of_questions = quiz.questions
     new_list_of_questions = [q for i, q in enumerate(list_of_questions, start=1) if i != question_id]
     quiz.questions = new_list_of_questions
@@ -175,7 +184,7 @@ def get_guest_user() -> User:
     u.authority = AuthorityEnum.GUEST
     return u
 
-def get_session_user()-> User | None:
+def get_session_user()-> User:
     token = request.cookies.get('auth')
     if token is None:
         return get_guest_user()
@@ -195,6 +204,10 @@ def view_quiz(quiz_id : int):
     quiz = Quiz.from_id(quiz_id)
     if quiz is None:
         abort(404)
+    if quiz.visibility == VisibilityEnum.PRIVATE:
+        user = get_session_user()
+        if (user.user_id != quiz.owner_id):
+            abort(404)
     owner = User.from_id(quiz.owner_id)
     return render_base_template("_view-quiz.html", quiz=quiz, owner=owner)
 
