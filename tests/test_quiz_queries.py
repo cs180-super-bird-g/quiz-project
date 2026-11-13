@@ -44,6 +44,23 @@ class QuizQueryTest(unittest.TestCase):
             self.quiz1_3 = self.make_quiz(VisibilityEnum.UNLISTED, self.user_owner1)
             
             self.quiz2_1 = self.make_quiz(VisibilityEnum.PUBLIC, self.user_owner2)
+
+            self.user_owner3 = self.make_account("Owner3")
+            self.quiz3_1 = self.make_quiz(VisibilityEnum.PUBLIC, self.user_owner3)
+            self.quiz3_2 = self.make_quiz(VisibilityEnum.PUBLIC, self.user_owner3)
+            self.quiz3_3 = self.make_quiz(VisibilityEnum.PUBLIC, self.user_owner3)
+            self.quiz3_4 = self.make_quiz(VisibilityEnum.PUBLIC, self.user_owner3)
+            self.quiz3_1.title = "nothing"
+            self.quiz3_2.title = "Many dogs"
+            self.quiz3_3.title = "I sell hotdogs"
+            self.quiz3_4.title = "Dogs are real"
+            self.quiz3_1.description = "but dogs"
+            self.quiz3_1.update_record()
+            self.quiz3_2.update_record()
+            self.quiz3_3.update_record()
+            self.quiz3_4.update_record()
+
+
     def test_no_owned_quizzes(self):
         with self.context:
             quizzes = get_provider().list_quizzes_by_owner(self.user_nothing.user_id)
@@ -63,6 +80,32 @@ class QuizQueryTest(unittest.TestCase):
             self.assertEqual(len(quizzes), 1)
             
             self.assertEqual(Quiz.from_data(quizzes[0]).quiz_id, self.quiz2_1.quiz_id) #type: ignore
+    def test_no_filtered_quizzes(self):
+        with self.context:
+            quizzes = get_provider().filter_public_quizzes("nil")
+
+            self.assertEqual(len(quizzes),0)
+    def test_one_filtered_quiz_exact(self):
+        with self.context:
+            quizzes = get_provider().filter_public_quizzes("nothing")
+
+            self.assertEqual(len(quizzes),1)
+            self.assertEqual(Quiz.from_data(quizzes[0]).quiz_id, self.quiz3_1.quiz_id) #type: ignore
+    def test_one_filtered_quiz_end(self):
+        with self.context:
+            quizzes = get_provider().filter_public_quizzes("thing")
+
+            self.assertEqual(len(quizzes),1)
+            self.assertEqual(Quiz.from_data(quizzes[0]).quiz_id, self.quiz3_1.quiz_id) #type: ignore
+    def test_four_filtered_quizzes(self):
+        with self.context:
+            quizzes = get_provider().filter_public_quizzes("dog")
+            
+            quizset = set([Quiz.from_data(quizdata).quiz_id for quizdata in quizzes]) #type: ignore
+            compare_set = set([self.quiz3_1.quiz_id,self.quiz3_2.quiz_id,self.quiz3_3.quiz_id,self.quiz3_4.quiz_id])
+
+            self.assertEqual(len(quizzes),4)
+            self.assertEqual(quizset, compare_set)
 
 if __name__ == '__main__':
     unittest.main()

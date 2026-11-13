@@ -121,6 +121,14 @@ class SqliteProvider(DatabaseProvider):
         ).fetchall()
         return [self.quiz_row(row) for row in rows]
 
+    def filter_public_quizzes(self, filter_string : str):
+        filter_string = f"%{filter_string}%"
+        rows = self.connection.execute(
+            'SELECT * FROM Quizes WHERE Title LIKE ? OR Description LIKE ? ORDER BY QuizId',
+            (filter_string, filter_string),
+        ).fetchall()
+        return [self.quiz_row(row) for row in rows]
+
     def next_id(self, table, column):
         # Names here come only from the two fixed call sites below.
         next_id = self.connection.execute(

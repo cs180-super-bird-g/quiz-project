@@ -59,6 +59,11 @@ class DatabaseProvider:
     def list_public_quizzes(self):
         raise NotImplementedError
 
+    def filter_public_quizzes(self, filter_string : str):
+        """Returns all public quizzes that contain the filter_string as a
+        substring in their title or description."""
+        raise NotImplementedError
+
     def update_account(self, user_id, name, password_hash, token, email):
         raise NotImplementedError
 
