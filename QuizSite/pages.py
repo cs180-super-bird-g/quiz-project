@@ -5,6 +5,14 @@ from init import *
 from database import Quiz, VisibilityEnum
 from database import Question, ChoiceOption, ChoiceQuestion, ResponseQuestion
 from database import User
+from api import auth
+from data_common import AuthorityEnum
+from database_functions import get_provider
+
+def render_base_template(template_name : str, **kwargs):
+    """Renders a template while also including common information"""
+    user = get_session_user()
+    return render_template(template_name, user=user, **kwargs)
 
 # @app.route("/favicon.ico")
 # def favicon():
@@ -16,20 +24,25 @@ def index():
 
 @app.route("/home")
 def home():
-    return render_template("_placeholder.html")
+    return render_base_template("_placeholder.html")
 
 @app.route("/signup")
 def signup():
-    return render_template("_placeholder.html")
+    return render_base_template("register.html")
 
 @app.route("/login")
 def login():
-    return render_template("auth_demo.html")
+    return render_base_template("login.html" )
+@app.route("/logout")
+def logout():
+    resp = make_response(redirect(url_for("home")))
+    resp.delete_cookie('auth')
+    return resp
 
 @app.route("/create_quiz", methods=["GET"])
 def create_quiz():
-    # what i tested with, make sure owner_id here = user_id of the test user in create_quiz_test_data.py
-    owner_id = 1
+    user = get_session_user()
+    owner_id = user.user_id
     title = "New Quiz"
     quiz = Quiz.new_quiz(title, owner_id)
     quiz.visibility = VisibilityEnum.PRIVATE
@@ -42,6 +55,9 @@ def edit_quiz(quiz_id : int = None):
     quiz = Quiz.from_id(quiz_id)
     if not quiz:
         abort(404)
+    user = get_session_user()
+    if (quiz.owner_id != user.user_id):
+        abort(403)
 
     if request.method == "POST":
         new_title = request.form.get("quiz-title")
@@ -53,7 +69,7 @@ def edit_quiz(quiz_id : int = None):
             quiz.visibility = VisibilityEnum[new_visibility]
             quiz.update_record()
             return redirect(url_for("view_quiz", quiz_id=quiz_id))
-    return render_template("_edit-quiz.html", quiz=quiz, quiz_id=quiz.quiz_id)
+    return render_base_template("_edit-quiz.html", quiz=quiz, quiz_id=quiz.quiz_id)
 
 @app.route("/add_new_question/<int:quiz_id>", methods=["GET", "POST"])
 @app.route("/add_new_question/<int:quiz_id>/<int:question_id>", methods=["GET", "POST"])
@@ -62,6 +78,9 @@ def add_question(quiz_id: int, question_id: int = None):
     quiz = Quiz.from_id(quiz_id)
     if not quiz:
         abort(404)
+    user = get_session_user()
+    if (quiz.owner_id != user.user_id):
+        abort(403)
 
     answer_type = "multiple-choice"
     list_of_questions = quiz.questions
@@ -142,38 +161,53 @@ def add_question(quiz_id: int, question_id: int = None):
         quiz.update_record()
         return redirect(url_for("edit_quiz", quiz_id=quiz_id))
     
-    return render_template("_add-question.html", quiz_id=quiz_id, question_id=question_id, question=current_question, answer_type=answer_type)
+    return render_base_template("_add-question.html", quiz_id=quiz_id, question_id=question_id, question=current_question, answer_type=answer_type)
 
 @app.route("/delete_question/<int:quiz_id>/<int:question_id>", methods=["POST"])
 def delete_question(quiz_id: int, question_id: int):
     quiz = Quiz.from_id(quiz_id)
     if not quiz:
         abort(404)
+    user = get_session_user()
+    if (quiz.owner_id != user.user_id):
+        abort(403)
     list_of_questions = quiz.questions
     new_list_of_questions = [q for i, q in enumerate(list_of_questions, start=1) if i != question_id]
     quiz.questions = new_list_of_questions
     quiz.update_record()
     return redirect(url_for("edit_quiz", quiz_id=quiz_id))
 
-# not an actual usable function
+def get_guest_user() -> User:
+    u = User()
+    u.user_id = 0
+    u.name = "Guest"
+    u.authority = AuthorityEnum.GUEST
+    return u
+
 def get_session_user()-> User:
-    user = User()
+    token = request.cookies.get('auth')
+    if token is None:
+        return get_guest_user()
+    token = auth.token_hash(token)
+    user = get_provider().get_user_by_token(token)
 
-    user.user_id = 1
-    user.name = "Mock"
-    user.time_created = int()
-    user.settings = {}
-    user.authority = 1
+    # TODO: Remove this after API User handling is refactored
+    if (user is None):
+        return get_guest_user()
+    if not (user is User):
+        user = User.from_id(user['UserId'])
 
-    return user
+    return user # type: ignore
 
 @app.route("/view_quiz/<quiz_id>")
 def view_quiz(quiz_id : int):
-    # this like doesn't work for now
     quiz = Quiz.from_id(quiz_id)
     if quiz is None:
         abort(404)
-    user = get_session_user()
+    if quiz.visibility == VisibilityEnum.PRIVATE:
+        user = get_session_user()
+        if (user.user_id != quiz.owner_id):
+            abort(404)
     owner = User.from_id(quiz.owner_id)
-    return render_template("_view-quiz.html", quiz=quiz, owner=owner, user=user)
+    return render_base_template("_view-quiz.html", quiz=quiz, owner=owner)
 
