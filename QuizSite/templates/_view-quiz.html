@@ -37,7 +37,7 @@
 						<image src="{{ url_for('static', filename='bookmark.svg') }}" id="bookmark"></image>
 					</a>
 				{% endif %}
-				<a href="{{ url_for('home') }}" style="position: relative; display: inline-block;">
+				<a href="{{ url_for('play_solo', quiz_id=quiz.quiz_id) }}" style="position: relative; display: inline-block;">
 					<p id="bookmark-text">Practice</p>
 					<image src="{{ url_for('static', filename='bookmark.svg') }}" id="bookmark"></image>
 				</a>

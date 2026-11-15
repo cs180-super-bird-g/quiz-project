@@ -1,0 +1,357 @@
+
+{% extends "_base.html" %}
+
+{% block title %}View Quiz{% endblock %}
+
+{% block content %}
+
+<div id="play-solo" data-questions='{{ questions | tojson }}'>
+
+    <div class="quiz-container">
+        <div class="quiz-card">
+
+            <header class="quiz-header">
+                <h2 id="question-number"></h2>
+
+                <span class="quiz-title-badge">
+                    {{ quiz_title }}
+                </span>
+
+                <nav class="navigation">
+                    <button id="prev-btn" type="button">
+                        ← Previous
+                    </button>
+
+                    <button id="next-btn" type="button">
+                        Next →
+                    </button>
+                </nav>
+            </header>
+
+            <section class="question-section">
+                <h3 id="question-text">
+                    {{questions[0].text if questions else "No questions available."}}
+                </h3>
+            </section>
+
+            <div class="answers-grid" id="answers-container">
+                <!-- dont forget to impliment alternative for response questions (variable is just question.answers as a list i.e. questions.answers[0]-->
+                {% if questions and questions[0].keyword == "choice" %} 
+                    {% for option in questions[0].options %}
+                        <button class="answer-option">
+                            {{ option.text }}
+                        </button>
+                    {% endfor %}
+                {% else %}
+                    <p>No answer options available.</p>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+
+<style>
+
+/* Main container */
+#play-solo {
+    padding: 30px 20px;   
+
+}
+
+.quiz-container {
+    max-width: 850px;
+    margin: 0 auto;
+    background-color: #e1e8f5;
+    padding: 36px 42px;
+}
+
+/* Quiz card */
+.quiz-card {
+    background-color: white;
+    padding: 40px 55px;
+    min-height: 100px;
+}
+
+/* Header */
+.quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.quiz-header h2 {
+    font-size: 20px;
+    font-weight: 500;
+}
+
+/* Navigation */
+.navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.navigation button {
+    border: none;
+    background: none;
+    color: #7895d5;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.navigation button:hover {
+    color: #345da8;
+}
+
+.navigation button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* Question */
+.question-section {
+    text-align: center;
+    margin: 55px 0 65px;
+}
+
+.question-section h3 {
+    font-size: 20px;
+    font-weight: 500;
+}
+
+/* Answer grid */
+.answers-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 42px;
+}
+
+.answer-option {
+    background-color: #e9eef6;
+    border: 2px solid transparent;
+    padding: 20px 15px;
+    min-height: 65px;
+    text-align: left;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.answer-option:hover {
+    background-color: #dce6f7;
+}
+
+.answer-option.selected {
+    background-color: #d5e3fa;
+    border-color: #7895d5;
+}
+
+/* Mobile responsive */
+@media (max-width: 600px) {
+
+    .quiz-container {
+        padding: 20px 12px;
+    }
+
+    .quiz-card {
+        padding: 25px 18px;
+    }
+
+    .answers-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .quiz-header h2 {
+        font-size: 17px;
+    }
+
+    .question-section h3 {
+        font-size: 17px;
+    }
+
+}
+
+</style>
+
+<script>
+(function() {
+
+    const quiz = document.getElementById("play-solo");
+
+    if (!quiz) return;
+
+    // Load questions from Flask
+    const questions = JSON.parse(
+        quiz.dataset.questions || "[]"
+    );
+
+    // HTML elements
+    const questionNumber = document.getElementById("question-number");
+    const questionText = document.getElementById("question-text");
+    const answersContainer = document.getElementById("answers-container");
+    const quizMessage = document.getElementById("quiz-message");
+
+    const prevButton = document.getElementById("prev-btn");
+    const nextButton = document.getElementById("next-btn");
+    const submitButton = document.getElementById("submit-btn");
+
+    // Quiz state
+    let currentQuestion = 0;
+
+    // Stores answers by question index
+    const selectedAnswers = {};
+
+
+    // Display current question
+    function displayQuestion() {
+
+        if (questions.length === 0) {
+
+            questionNumber.textContent = "";
+            questionText.textContent = "No questions available.";
+
+            answersContainer.innerHTML = "";
+
+            prevButton.disabled = true;
+            nextButton.disabled = true;
+            submitButton.disabled = true;
+
+            return;
+        }
+
+        const question = questions[currentQuestion];
+
+        // Question number
+        questionNumber.textContent =
+            `Question ${currentQuestion + 1} of ${questions.length}`;
+
+        // Question text
+        questionText.textContent = question.text;
+
+        // Clear previous answers
+        answersContainer.innerHTML = "";
+
+        quizMessage.textContent = "";
+
+
+        // Multiple choice question
+        if (question.keyword === "choice") {
+
+            question.options.forEach((option, index) => {
+
+                const button = document.createElement("button");
+
+                button.type = "button";
+                button.className = "answer-option";
+
+                button.textContent = option.text;
+
+                // Restore selected answer
+                if (selectedAnswers[currentQuestion] === index) {
+                    button.classList.add("selected");
+                }
+
+                // Select answer
+                button.addEventListener("click", () => {
+
+                    selectedAnswers[currentQuestion] = index;
+
+                    displayQuestion();
+
+                });
+
+                answersContainer.appendChild(button);
+
+            });
+
+        }
+
+
+        // Free response question
+        else if (question.keyword === "response") {
+
+            const input = document.createElement("input");
+
+            input.type = "text";
+            input.className = "answer-option";
+            input.placeholder = "Enter your answer...";
+
+            input.value = selectedAnswers[currentQuestion] || "";
+
+            input.addEventListener("input", () => {
+
+                selectedAnswers[currentQuestion] = input.value;
+
+            });
+
+            answersContainer.appendChild(input);
+
+        }
+
+
+        // Unsupported question
+        else {
+
+            questionText.textContent += " (Unsupported question type)";
+
+        }
+
+
+        // Navigation buttons
+        prevButton.disabled = currentQuestion === 0;
+
+        nextButton.disabled =
+            currentQuestion === questions.length - 1;
+
+    }
+
+
+    // Previous question
+    prevButton.addEventListener("click", () => {
+
+        if (currentQuestion > 0) {
+
+            currentQuestion--;
+
+            displayQuestion();
+
+        }
+
+    });
+
+
+    // Next question
+    nextButton.addEventListener("click", () => {
+
+        if (currentQuestion < questions.length - 1) {
+
+            currentQuestion++;
+
+            displayQuestion();
+
+        }
+
+    });
+
+
+    // Submit quiz (placeholder for backend grading)
+    submitButton.addEventListener("click", () => {
+
+        console.log("Submitted answers:", selectedAnswers);
+
+        quizMessage.textContent =
+            "Answers collected! Submission functionality is not connected yet.";
+
+    });
+
+
+    // Initial display
+    displayQuestion();
+
+})();
+</script>

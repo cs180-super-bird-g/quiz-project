@@ -1,9 +1,15 @@
 # File containing routes to visible pages and similar stuff.
 # Can be split into multiple files but importing this file should also load all
 # subfiles.
+from os import abort
 from init import *
 from database import Quiz
 from database import User
+from database import ChoiceQuestion
+from database import ResponseQuestion
+from database import Question
+from database import ChoiceOption
+from flask import Flask, render_template, abort
 
 # @app.route("/favicon.ico")
 # def favicon():
@@ -41,12 +47,45 @@ def get_session_user()-> User:
 
     return user
 
-@app.route("/view_quiz/<quiz_id>")
-def view_quiz(quiz_id : int):
-    # this like doesn't work for now
+
+
+@app.route("/play-solo/<int:quiz_id>")
+def play_solo(quiz_id):
+
     quiz = Quiz.from_id(quiz_id)
+
     if quiz is None:
-        abort(404)
-    user = get_session_user()
-    owner = User.from_id(quiz.owner_id)
-    return render_template("_view-quiz.html", quiz=quiz, owner=owner, user=user)
+        abort(404, "Quiz not found")
+
+    questions = []
+
+    # Convert Python question objects into dictionaries
+    # that can safely be sent to the frontend.
+    for question in quiz.questions:
+
+        if isinstance(question, ChoiceQuestion):
+
+            questions.append({
+                "text": question.text,
+                "keyword": "choice",
+                "options": [
+                    {
+                        "text": option.text
+                    }
+                    for option in question.options
+                    if option.text.strip() != ""
+                ]
+            })
+
+        elif isinstance(question, ResponseQuestion):
+
+            questions.append({
+                "text": question.text,
+                "keyword": "response"
+            })
+
+    return render_template(
+        "_play_solo.html",
+        quiz_title=quiz.title,
+        questions=questions
+    )

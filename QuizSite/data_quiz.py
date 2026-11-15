@@ -132,6 +132,7 @@ class Quiz():
         """Validates that the given description is valid for a Quiz"""
         # TODO: Do
         return True
+
     def load_quizdata(self, data : dict):
         """Parses the QuizData dict and fills in appropriate values.
            Used to retrieve question data from the DB"""
@@ -194,3 +195,4 @@ class Quiz():
         d['QuizData'] = json.dumps(self.get_quizdata())
 
         db.provider.update_quiz_data(self.quiz_id, d)
+        
