@@ -1,0 +1,14 @@
+{% extends "_base.html" %}
+{% block title %}view-quiz{% endblock %}
+{% block content %}
+  <!-- <script src="{{ url_for('static', filename='api.js') }}" defer></script> -->
+  <script src="{{ url_for('static', filename='login.js') }}" defer></script>
+  <section id="login-view">
+    <h1>Login</h1>
+    <form id="login-form">
+      <label>Email <input id="login-email" name="email" type="email" autocomplete="username" required></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+      <button type="submit">Login</button>
+    </form>
+  </section>
+{% endblock %}
