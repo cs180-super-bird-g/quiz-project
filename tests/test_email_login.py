@@ -103,7 +103,7 @@ class EmailLoginTest(unittest.TestCase):
         }).status_code, 200)
 
     def test_reference_page_is_available_without_credentials(self):
-        page = self.client.get('/login')
+        page = self.client.get('/api-demo')
         self.assertEqual(page.status_code, 200)
         self.assertIn(b'id="login-form"', page.data)
         self.assertIn(b'id="edit-form"', page.data)
