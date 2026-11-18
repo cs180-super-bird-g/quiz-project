@@ -27,19 +27,5 @@ The model-level `update_user_data` method remains for general model metadata
 updates. Account routes use `User.update_account` so clients cannot set authority or
 other server-managed fields. No arbitrary database-query endpoint is exposed.
 
-## Missing owner-list query
-
-[GitHub TODO #22](https://github.com/cs180-super-bird-g/quiz-project/issues/22),
-assigned to **@rselfucr**:
-
-- Add `list_quizzes_by_owner(owner_id)` to the provider interface and SQLite implementation.
-- Return all quizzes owned by that user, including private and unlisted quizzes,
-  in the existing provider dictionary format, ordered by `QuizId`.
-- Use a parameterized owner filter and test separation between two owners.
-
-This supports the planned `GET /api/quizzes/mine` endpoint. The API will obtain
-`owner_id` from the bearer token and return summaries without questions. It is
-**not implemented yet**; the existing public list cannot substitute for it.
-
-No additional tables or counter queries are needed for the current routes.
-Auth/session work is tracked separately in issue #19 and integrated in PR #21.
+Owner listing (`list_quizzes_by_owner`) and public search (`filter_public_quizzes`)
+are available in the provider. HTTP endpoints for them are not wired yet.

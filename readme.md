@@ -98,9 +98,3 @@ persists edits; restarting does not reset your credentials.
 See [the wiring guide](docs/auth-demo.md) and the commented
 `QuizSite/static/auth_demo.js`. Authentication is **bearer only**, with the token
 in this tab's `sessionStorage`; no login cookies are used.
-
-## API database-query coverage
-
-See [the route-to-query map](docs/api-db-queries.md). View and practice-start
-POST endpoints use the provider increment methods. The remaining
-owner-list query is tracked in [TODO #22](https://github.com/cs180-super-bird-g/quiz-project/issues/22).
