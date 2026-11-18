@@ -1,0 +1,27 @@
+{% extends "_base.html" %}
+{% block title %}placeholder{% endblock %}
+{% block content %}
+<div id="create-quiz" class="page-body">
+	<div id="questions-container">
+        <form action="{{ url_for('update_quiz_title', quiz_id=quiz.quiz_id) }}" method="POST" style="display: flex; margin: 0;">
+            <input type="text" id="quiz-title" name="quiz-title" value="{{ quiz.title if quiz.title else '' }}" style="width: 85%; text-align: left; font-size: 1.5em; border: 1px solid #000000; resize: none;" required>
+            <button type="submit" class="buttonPadding" style="background-color: #FFD631; color: #000000; text-decoration: none; border:none; border-radius: 10px; font-size: 1em; margin-left: auto;">Save</button>
+        </form>
+        <div style="display: flex; flex-direction: column; gap: 10px; height: 90%; overflow-y: scroll;">
+            {% for question in quiz.questions %}
+                <div style="display: flex; align-items: center; justify-content: center; gap: 10px; margin-right:10px;">
+                    <p style=" width: 85%; font-size: 1.5em;">Question {{loop.index}}: {{ question.text }}</p>
+                    <a href="{{ url_for('add_question', quiz_id=quiz.quiz_id,question_id=loop.index0) }}" class="buttonPadding" style="background-color: #FFD631; color: #000000; text-decoration: none; border-radius: 15px; font-size: 1.5em;">Edit</a>
+                    <form action="{{ url_for('delete_question', quiz_id=quiz.quiz_id, question_id=loop.index) }}" method="POST" style="display: flex; margin: 0;">
+                        <button type="submit"  style="background-color: #4967C8; color: #ffffff; text-decoration: none; width:40px; height:40px; border-radius: 50%; border:none; font-size:1.5em; margin-right: auto; justify-content: center; display: flex; align-items: center;">-</button>
+                    </form>
+                </div>
+            {% endfor %}
+        </div>
+        <div style="display:flex;">
+            <a href="{{ url_for('add_question', quiz_id=quiz.quiz_id) }}" class="buttonPadding" style="background-color: #FFD631; color: #000000; text-decoration: none; border-radius: 20px; font-size: 1.5em; margin-right: auto; margin-top: auto; text-align:center;">Add New Question</a>
+            <a href="{{ url_for('view_quiz', quiz_id=quiz.quiz_id) }}" class="buttonPadding" style="background-color: #37349C; color: #ffffff; text-decoration: none; border-radius: 20px; font-size: 1.5em; margin-left: auto; margin-top: auto; text-align:center;">Create Quiz</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
