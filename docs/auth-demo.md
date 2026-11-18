@@ -9,7 +9,7 @@ python3 -m pip install -r requirements.txt
 python3 run_auth_demo.py
 ```
 
-Open http://127.0.0.1:5011/login.
+Open http://127.0.0.1:5011/api-demo.
 
 For the initially empty demo database:
 

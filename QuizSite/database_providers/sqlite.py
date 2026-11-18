@@ -34,6 +34,7 @@ class SqliteProvider(DatabaseProvider):
             self.connection.executescript((SCHEMA_DIRECTORY / name).read_text())
         with self.transaction():
             # Add authentication fields when opening an existing database.
+            # TODO: Remove this
             if columns and 'Token' not in columns:
                 self.connection.execute("ALTER TABLE Users ADD COLUMN Token TEXT NOT NULL DEFAULT ''")
             if columns and 'Email' not in columns:
@@ -105,10 +106,26 @@ class SqliteProvider(DatabaseProvider):
             raise ValueError('Quiz not found')
         return data
 
+    # Consider refactoring these 2 methods to return a list of IDs instead.
     def list_public_quizzes(self):
         rows = self.connection.execute(
             'SELECT * FROM Quizes WHERE Visibility = ? ORDER BY QuizId',
             (VisibilityEnum.PUBLIC,),
+        ).fetchall()
+        return [self.quiz_row(row) for row in rows]
+
+    def list_quizzes_by_owner(self,owner_id : int):
+        rows = self.connection.execute(
+            'SELECT * FROM Quizes WHERE OwnerId = ? ORDER BY QuizId',
+            (owner_id,),
+        ).fetchall()
+        return [self.quiz_row(row) for row in rows]
+
+    def filter_public_quizzes(self, filter_string : str):
+        filter_string = f"%{filter_string}%"
+        rows = self.connection.execute(
+            'SELECT * FROM Quizes WHERE Visibility = ? AND (Title LIKE ? OR Description LIKE ?) ORDER BY QuizId',
+            (int(VisibilityEnum.PUBLIC), filter_string, filter_string),
         ).fetchall()
         return [self.quiz_row(row) for row in rows]
 
