@@ -1,4 +1,12 @@
 
+class DuplicateUserError(Exception):
+    """A user field conflicts with an existing user record."""
+
+    def __init__(self, field):
+        super().__init__(f'Duplicate user {field}')
+        self.field = field
+
+
 class DatabaseProvider:
     def get_user_data(self, user_id : int) -> dict:
         """Returns user data as a dictionary. Throws ValueError if no record for given id.

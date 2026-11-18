@@ -7,7 +7,6 @@ from database import Question, ChoiceOption, ChoiceQuestion, ResponseQuestion
 from database import User
 from api import auth
 from data_common import AuthorityEnum
-from database_functions import get_provider
 
 def render_base_template(template_name : str, **kwargs):
     """Renders a template while also including common information"""
@@ -33,6 +32,11 @@ def signup():
 @app.route("/login")
 def login():
     return render_base_template("login.html" )
+@app.route("/api-demo")
+def api_demo():
+    """Standalone account and quiz API reference page."""
+    return render_template("auth_demo.html")
+
 @app.route("/logout")
 def logout():
     resp = make_response(redirect(url_for("home")))
@@ -188,16 +192,8 @@ def get_session_user()-> User:
     token = request.cookies.get('auth')
     if token is None:
         return get_guest_user()
-    token = auth.token_hash(token)
-    user = get_provider().get_user_by_token(token)
-
-    # TODO: Remove this after API User handling is refactored
-    if (user is None):
-        return get_guest_user()
-    if not (user is User):
-        user = User.from_id(user['UserId'])
-
-    return user # type: ignore
+    user = User.from_token(auth.token_hash(token))
+    return user if user is not None else get_guest_user()
 
 @app.route("/view_quiz/<quiz_id>")
 def view_quiz(quiz_id : int):

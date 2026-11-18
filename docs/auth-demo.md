@@ -9,7 +9,7 @@ python3 -m pip install -r requirements.txt
 python3 run_auth_demo.py
 ```
 
-Open http://127.0.0.1:5011/login.
+Open http://127.0.0.1:5011/api-demo.
 
 For the initially empty demo database:
 
@@ -61,7 +61,7 @@ succeeded. A saved token is checked against `/api/auth/me` on reload.
 | `QuizSite/templates/auth_demo.html` | The three plain views |
 | `QuizSite/static/auth_demo.js` | Forms, API calls, token handling, view changes |
 | `QuizSite/api/accounts.py` | Request validation and JSON responses |
-| `QuizSite/login.py`, `QuizSite/password.py` | Login helpers and password verification |
+| `QuizSite/data_user.py`, `QuizSite/password.py` | Account model and password verification |
 | `QuizSite/database_providers/sqlite.py` | Shared storage provider with email/token support |
 | `run_auth_demo.py` | Local-only runner and first-run sample account |
 

@@ -6,9 +6,18 @@ from pathlib import Path
 import sqlite3
 
 from data_common import AuthorityEnum, VisibilityEnum
-from database_provider import DatabaseProvider
+from database_provider import DatabaseProvider, DuplicateUserError
 
 SCHEMA_DIRECTORY = Path(__file__).resolve().parents[2] / 'sql-def'
+
+
+def raise_user_conflict(error):
+    message = str(error).lower()
+    if 'users.name' in message:
+        raise DuplicateUserError('name') from error
+    if 'users.email' in message:
+        raise DuplicateUserError('email') from error
+    raise error
 
 
 class SqliteProvider(DatabaseProvider):
@@ -129,15 +138,18 @@ class SqliteProvider(DatabaseProvider):
         return next_id
 
     def new_user_data(self, data):
-        with self.transaction():
-            # Explicit IDs also support INT IDENTITY SQLite tables.
-            user_id = self.next_id('Users', 'UserId')
-            self.connection.execute(
-                '''INSERT INTO Users
-                   (UserId, Name, Email, PasswordHash, TimeCreated, Settings, Authority)
-                   VALUES (:UserId, :Name, :Email, :PasswordHash, :TimeCreated, :Settings, :Authority)''',
-                {'Email': '', **data, 'UserId': user_id},
-            )
+        try:
+            with self.transaction():
+                # Explicit IDs also support INT IDENTITY SQLite tables.
+                user_id = self.next_id('Users', 'UserId')
+                self.connection.execute(
+                    '''INSERT INTO Users
+                       (UserId, Name, Email, PasswordHash, TimeCreated, Settings, Authority)
+                       VALUES (:UserId, :Name, :Email, :PasswordHash, :TimeCreated, :Settings, :Authority)''',
+                    {'Email': '', **data, 'UserId': user_id},
+                )
+        except sqlite3.IntegrityError as error:
+            raise_user_conflict(error)
         return user_id
 
     def new_quiz_data(self, data):
@@ -161,11 +173,14 @@ class SqliteProvider(DatabaseProvider):
             )
 
     def update_account(self, user_id, name, password_hash, token, email):
-        with self.transaction():
-            self.connection.execute(
-                'UPDATE Users SET Name = ?, PasswordHash = ?, Token = ?, Email = ? WHERE UserId = ?',
-                (name, password_hash, token, email, user_id),
-            )
+        try:
+            with self.transaction():
+                self.connection.execute(
+                    'UPDATE Users SET Name = ?, PasswordHash = ?, Token = ?, Email = ? WHERE UserId = ?',
+                    (name, password_hash, token, email, user_id),
+                )
+        except sqlite3.IntegrityError as error:
+            raise_user_conflict(error)
 
     def set_user_token(self, user_id, token):
         with self.transaction():

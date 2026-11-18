@@ -33,7 +33,7 @@ def main():
     else:
         print('Using existing demo accounts; credentials were not reset.', flush=True)
 
-    print(f'Open http://127.0.0.1:{args.port}/login', flush=True)
+    print(f'Open http://127.0.0.1:{args.port}/api-demo', flush=True)
     app.run(host='127.0.0.1', port=args.port, debug=False)
 
 

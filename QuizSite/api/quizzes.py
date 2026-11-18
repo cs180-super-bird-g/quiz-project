@@ -8,7 +8,6 @@ from .common import APIError, read_body, transaction
 from .validation import QUIZ_FIELDS, validate_quiz
 from data_common import VisibilityEnum
 from data_quiz import Quiz
-from database_functions import get_provider
 
 quizzes = Blueprint('quizzes', __name__, url_prefix='/api')
 
@@ -24,7 +23,7 @@ def find_quiz(quiz_id, user=None, owner_required=False):
     quiz = Quiz.from_id(quiz_id)
     if quiz is None:
         raise APIError('Quiz not found', 404)
-    owns_quiz = user is not None and quiz.owner_id == user['UserId']
+    owns_quiz = user is not None and quiz.owner_id == user.user_id
     if quiz.visibility == VisibilityEnum.PRIVATE and not owns_quiz:
         raise APIError('Quiz not found', 404)
     if owner_required and not owns_quiz:
@@ -43,8 +42,7 @@ def apply_quiz_changes(quiz, body):
 
 @quizzes.get('/quizzes')
 def list_quizzes():
-    rows = get_provider().list_public_quizzes()
-    return jsonify([quiz_response(Quiz.from_data(row), summary=True) for row in rows])
+    return jsonify([quiz_response(quiz, summary=True) for quiz in Quiz.list_public()])
 
 
 @quizzes.get('/quizzes/<int:quiz_id>')
@@ -84,7 +82,7 @@ def create_quiz():
     user = current_user()
     body = read_body(QUIZ_FIELDS)
     validate_quiz(body, creating=True)
-    quiz = Quiz.new_quiz(body['title'], user['UserId'])
+    quiz = Quiz.new_quiz(body['title'], user.user_id)
     apply_quiz_changes(quiz, body)
     return jsonify(quiz_response(quiz)), 201
 
@@ -102,6 +100,6 @@ def edit_quiz(quiz_id):
 @quizzes.delete('/quizzes/<int:quiz_id>')
 @transaction
 def remove_quiz(quiz_id):
-    find_quiz(quiz_id, current_user(), owner_required=True)
-    get_provider().delete_quiz(quiz_id)
+    quiz = find_quiz(quiz_id, current_user(), owner_required=True)
+    quiz.delete()
     return '', 204
