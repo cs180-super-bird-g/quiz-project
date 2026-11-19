@@ -144,8 +144,9 @@ body. The deleted account can no longer log in.
 - Use HTTPS outside local development. Do not put tokens in URLs or logs.
   Authentication responses use `Cache-Control: no-store`.
 
-Account routes call the shared provider. Quiz routes use the Quiz model
-and its serializer; both paths use the same database and transaction.
+Account routes use the User model and its public/account serializers. Quiz routes
+use the Quiz model and its serializer. Both models use the shared provider,
+and write routes wrap authentication and updates in one transaction.
 
 ## Public User response
 

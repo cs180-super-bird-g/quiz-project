@@ -54,6 +54,15 @@ class Quiz():
             return Quiz.from_data(data)
         except ValueError:
             return None
+
+    @staticmethod
+    def list_public() -> list['Quiz']:
+        """Return public quizzes as model instances."""
+        return [
+            Quiz.from_data(data)
+            for data in db.provider.list_public_quizzes()
+        ]
+
     @staticmethod
     def from_data(data : dict) -> 'Quiz':
         quiz = Quiz()
@@ -174,6 +183,10 @@ class Quiz():
         self.practice_plays += 1
 
         db.provider.increment_quiz_practice_plays(self.quiz_id)
+
+    def delete(self):
+        """Delete this quiz and its associated provider-managed data."""
+        db.provider.delete_quiz(self.quiz_id)
 
     def update_record(self):
         """Updates the database record of the Quiz entry with the calling object's data.
