@@ -21,7 +21,8 @@ are relative to the API host, locally `http://127.0.0.1:5000`.
 The server does not set a login cookie: the client must attach the bearer token.
 Keep the token and current user in client session state; do not keep passwords.
 The reference page uses `sessionStorage` for the bearer token and sends requests
-with `credentials: "omit"`; no authentication cookies are used.
+with `credentials: "same-origin"` so API logout can clear the main page's auth
+cookie. API authentication itself still requires the bearer header.
 
 ## 1. Create an account
 

@@ -97,4 +97,5 @@ persists edits; restarting does not reset your credentials.
 
 See [the wiring guide](docs/auth-demo.md) and the commented
 `QuizSite/static/auth_demo.js`. Authentication is **bearer only**, with the token
-in this tab's `sessionStorage`; no login cookies are used.
+in this tab's `sessionStorage`. Same-origin requests allow logout to clear the
+main frontend's auth cookie as well.

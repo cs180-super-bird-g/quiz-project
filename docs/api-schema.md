@@ -267,3 +267,24 @@ Use the same shape for all errors:
 | 403 | Signed in, but not allowed to perform the action |
 | 404 | User or quiz not found (also used for private quizzes hidden from the caller) |
 | 409 | Username/email already taken, or account still owns quizzes |
+
+## Quiz discovery
+
+`GET /api/quizzes?q=math` searches public quiz titles and descriptions using the
+provider's case-insensitive SQLite LIKE matching. Omit `q` or send an empty value
+to list all public quizzes. Search input is trimmed and limited to 200 characters;
+longer input returns 400. SQL wildcard characters `%` and `_` retain LIKE semantics.
+
+`GET /api/quizzes/mine` requires `Authorization: Bearer <token>` and lists every
+quiz owned by that account, including private and unlisted quizzes. Client-supplied
+owner IDs do not select another account. Both discovery routes return arrays of
+quiz summaries ordered by quiz_id, without questions; no matches returns `[]`.
+
+## Browser logout
+
+API logout remains bearer-authenticated POST /api/auth/logout; it revokes the
+stored token and clears the browser auth cookie when cookies are accepted by the
+client. GET /logout shows a non-cached confirmation page without changing the
+session. POST /logout checks a hidden token against the auth cookie, revokes that
+token through User, clears the cookie, and redirects home. Invalid confirmation
+returns 403. The API itself still does not authenticate requests using cookies.

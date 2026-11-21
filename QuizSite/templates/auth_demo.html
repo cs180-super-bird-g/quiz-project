@@ -50,8 +50,12 @@
     <p id="quiz-session"></p>
     <button id="quiz-back" type="button">Back</button>
     <button id="quiz-refresh" type="button">List public quizzes</button>
+    <button id="quiz-mine" type="button">My quizzes</button>
+    <form id="quiz-search-form">
+      <label>Search public quizzes <input name="q" maxlength="200"></label>
+      <button type="submit">Search</button>
+    </form>
     <ul id="quiz-list"></ul>
-    <p>Private and unlisted quizzes must be loaded by ID. There is no “my quizzes” API yet.</p>
     <form id="quiz-load-form">
       <label>Quiz ID <input name="quiz_id" type="number" min="1" step="1" required></label>
       <button type="submit">Load quiz</button>

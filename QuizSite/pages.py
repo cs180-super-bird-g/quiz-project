@@ -2,6 +2,8 @@
 # Can be split into multiple files but importing this file should also load all
 # subfiles.
 from init import *
+import secrets
+from api.common import transaction
 from database import Quiz, VisibilityEnum
 from database import Question, ChoiceOption, ChoiceQuestion, ResponseQuestion
 from database import User
@@ -37,10 +39,24 @@ def api_demo():
     """Standalone account and quiz API reference page."""
     return render_template("auth_demo.html")
 
-@app.route("/logout")
+@app.route("/logout", methods=["GET", "POST"])
+@transaction
 def logout():
+    token = request.cookies.get('auth', '')
+    csrf_token = auth.token_hash('logout:' + token) if token else ''
+    if request.method == 'GET':
+        response = make_response(render_base_template("logout.html", csrf_token=csrf_token))
+        response.headers['Cache-Control'] = 'no-store'
+        return response
+    # A cross-site form cannot read this hidden value from the confirmation page.
+    submitted = request.form.get('csrf_token', '')
+    if not token or not secrets.compare_digest(submitted.encode('utf-8'), csrf_token.encode('utf-8')):
+        abort(403)
+    user = User.from_token(auth.token_hash(token))
+    if user is not None:
+        user.set_token_digest('')
     resp = make_response(redirect(url_for("home")))
-    resp.delete_cookie('auth')
+    resp.delete_cookie('auth', path='/')
     return resp
 
 @app.route("/create_quiz", methods=["GET"])
