@@ -43,8 +43,9 @@ It does not display passwords, password hashes, or bearer tokens.
 JSON requests send `Content-Type: application/json`.
 All calls except login send `Authorization: Bearer <token>`.
 
-The client stores only the token in this tab's `sessionStorage`. It does not use
-cookies (`fetch` explicitly sets `credentials: "omit"`). The server stores a
+The client stores its bearer token in this tab's `sessionStorage`. Requests use
+`credentials: "same-origin"` so logout can clear the main page's auth cookie;
+API authentication still requires the bearer header. The server stores a
 SHA-256 token hash, never the raw token. A successful new login replaces the old
 token. There is no automatic token expiry or refresh-token endpoint.
 
@@ -78,7 +79,7 @@ helper; logged-in requests carry the existing bearer token.
 
 - **List public quizzes** calls `GET /api/quizzes`; click an item to load it.
 - **Quiz ID / Load quiz** calls `GET /api/quizzes/{id}`, including private quizzes
-  when logged in as their owner. There is no owner-list endpoint yet (#22).
+  when logged in as their owner. My quizzes lists all quizzes owned by the logged-in account.
 - **New quiz / Create quiz** sends `POST /api/quizzes` with title, description,
   visibility, and the questions JSON array.
 - **Save quiz** sends `PATCH /api/quizzes/{id}`. The questions array replaces the
@@ -108,3 +109,11 @@ ID to load a private/unlisted quiz.
 The UI code is in `QuizSite/static/quiz_demo.js`; it reuses `api()` and `run()`
 from `auth_demo.js`. All data comes from the existing API. There is no mock store
 or new database query in this UI.
+
+## Discovery controls
+
+At /api-demo, use Search to find public quizzes by title or description. My quizzes
+is enabled after login and lists all of your quizzes, including private/unlisted
+ones. Selecting a result loads the existing editor. Logout clears the demo's
+private list and editor. The client uses same-origin credentials so API logout
+can clear an auth cookie as well as revoke the bearer token.

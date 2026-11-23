@@ -64,6 +64,14 @@ class Quiz():
         ]
 
     @staticmethod
+    def list_by_owner(owner_id: int) -> list['Quiz']:
+        return [Quiz.from_data(data) for data in db.provider.list_quizzes_by_owner(owner_id)]
+
+    @staticmethod
+    def search_public(query: str) -> list['Quiz']:
+        return [Quiz.from_data(data) for data in db.provider.filter_public_quizzes(query)]
+
+    @staticmethod
     def from_data(data : dict) -> 'Quiz':
         quiz = Quiz()
         quiz.quiz_id = data['QuizId']

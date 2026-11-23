@@ -1,7 +1,7 @@
 """Quiz routes using the same provider and JSON format as the shared models."""
 import json
 
-from flask import Blueprint, jsonify
+from flask import Blueprint, jsonify, request
 
 from .auth import current_user
 from .common import APIError, read_body, transaction
@@ -42,7 +42,18 @@ def apply_quiz_changes(quiz, body):
 
 @quizzes.get('/quizzes')
 def list_quizzes():
-    return jsonify([quiz_response(quiz, summary=True) for quiz in Quiz.list_public()])
+    query = request.args.get('q', '').strip()
+    if len(query) > 200:
+        raise APIError('Search must be at most 200 characters')
+    items = Quiz.search_public(query) if query else Quiz.list_public()
+    return jsonify([quiz_response(quiz, summary=True) for quiz in items])
+
+
+@quizzes.get('/quizzes/mine')
+def list_owned_quizzes():
+    user = current_user()
+    return jsonify([quiz_response(quiz, summary=True)
+                    for quiz in Quiz.list_by_owner(user.user_id)])
 
 
 @quizzes.get('/quizzes/<int:quiz_id>')

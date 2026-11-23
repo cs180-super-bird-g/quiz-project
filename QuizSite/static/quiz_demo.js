@@ -3,8 +3,10 @@ const quizForm = document.querySelector("#quiz-form");
 const loadForm = document.querySelector("#quiz-load-form");
 const quizDebug = document.querySelector("#quiz-debug");
 let loadedQuiz = null;
+let listMode = "public";
 
 function quizAccess() {
+  document.querySelector("#quiz-mine").disabled = !user;
   const ownsQuiz = user && loadedQuiz && user.id === loadedQuiz.owner_id;
   document.querySelector("#quiz-session").textContent = user
     ? `Logged in as ${user.name}` : "Logged out: public and unlisted quizzes are readable.";
@@ -19,7 +21,11 @@ function clearQuizDemo(clearList = true) {
   quizForm.reset();
   loadForm.reset();
   quizDebug.textContent = "";
-  if (clearList) document.querySelector("#quiz-list").replaceChildren();
+  if (clearList) {
+    listMode = "public";
+    document.querySelector("#quiz-search-form").reset();
+    document.querySelector("#quiz-list").replaceChildren();
+  }
   document.querySelector("#quiz-editor-title").textContent = "Create quiz";
   document.querySelector("#quiz-save").textContent = "Create quiz";
   quizAccess();
@@ -44,8 +50,11 @@ async function loadQuiz(id) {
   displayQuiz(await api(`/api/quizzes/${id}`));
 }
 
-async function listPublicQuizzes() {
-  const quizzes = await api("/api/quizzes", "GET", undefined, false);
+async function listQuizzes() {
+  const query = document.querySelector("#quiz-search-form").elements.q.value.trim();
+  const path = listMode === "mine" ? "/api/quizzes/mine"
+    : `/api/quizzes?q=${encodeURIComponent(query)}`;
+  const quizzes = await api(path, "GET", undefined, listMode === "mine");
   const list = document.querySelector("#quiz-list");
   list.replaceChildren();
   for (const quiz of quizzes) {
@@ -57,7 +66,7 @@ async function listPublicQuizzes() {
     item.append(button);
     list.append(item);
   }
-  if (!quizzes.length) list.textContent = "No public quizzes.";
+  if (!quizzes.length) list.textContent = "No matching quizzes.";
 }
 
 for (const id of ["quizzes-button", "visitor-quizzes-button"]) {
@@ -65,7 +74,7 @@ for (const id of ["quizzes-button", "visitor-quizzes-button"]) {
     run(event.currentTarget, async () => {
       clearQuizDemo();
       show("quizzes");
-      await listPublicQuizzes();
+      await listQuizzes();
     });
   });
 }
@@ -76,7 +85,17 @@ document.querySelector("#quiz-back").addEventListener("click", () => {
   show(user ? "account" : "login");
 });
 document.querySelector("#quiz-refresh").addEventListener("click", (event) => {
-  run(event.currentTarget, listPublicQuizzes);
+  listMode = "public";
+  run(event.currentTarget, listQuizzes);
+});
+document.querySelector("#quiz-mine").addEventListener("click", (event) => {
+  listMode = "mine";
+  run(event.currentTarget, listQuizzes);
+});
+document.querySelector("#quiz-search-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  listMode = "public";
+  run(event.submitter, listQuizzes);
 });
 document.querySelector("#quiz-new").addEventListener("click", () => {
   clearQuizDemo();
@@ -112,7 +131,7 @@ document.querySelector("#quiz-delete").addEventListener("click", (event) => {
     await api(`/api/quizzes/${loadedQuiz.quiz_id}`, "DELETE");
     clearQuizDemo();
     status.textContent = "Quiz deleted.";
-    await listPublicQuizzes();
+    await listQuizzes();
   });
 });
 

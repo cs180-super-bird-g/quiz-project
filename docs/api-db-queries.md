@@ -27,5 +27,6 @@ The model-level `update_user_data` method remains for general model metadata
 updates. Account routes use `User.update_account` so clients cannot set authority or
 other server-managed fields. No arbitrary database-query endpoint is exposed.
 
-Owner listing (`list_quizzes_by_owner`) and public search (`filter_public_quizzes`)
-are available in the provider. HTTP endpoints for them are not wired yet.
+GET /api/quizzes/mine uses Quiz.list_by_owner and list_quizzes_by_owner.
+GET /api/quizzes?q=... uses Quiz.search_public and filter_public_quizzes.
+The owner is obtained from the authenticated User, not request parameters.

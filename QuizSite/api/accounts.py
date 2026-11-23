@@ -1,5 +1,5 @@
 """Account registration, login, profile changes, and removal."""
-from flask import Blueprint, jsonify
+from flask import Blueprint, jsonify, make_response
 
 from .auth import (
     current_user,
@@ -110,7 +110,9 @@ def remove_account():
 def logout():
     user = current_user()
     user.set_token_digest('')
-    return '', 204
+    response = make_response('', 204)
+    response.delete_cookie('auth', path='/')
+    return response
 
 
 @accounts.get('/users/<int:user_id>')

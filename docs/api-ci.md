@@ -26,12 +26,5 @@ Add deployment after tests pass once those decisions are made.
 
 ## Remaining API work
 
-- Connect the owner-list query to an authenticated GET /api/quizzes/mine route
-  and the frontend, deriving the owner from the token.
-- Add public search to the API if the frontend needs it.
-- Unify browser cookie and bearer login/logout behavior: the page logout currently
-  clears its cookie while API logout revokes the stored token.
-- Add token expiry, password reset, and login throttling before public hosting.
-- Define answer submission, scoring, and multiplayer contracts with the player team.
-
+See [next API steps](api-next-steps.md) for authentication and game API planning.
 The account/quiz API demo is at /api-demo; /login is the main frontend login page.
