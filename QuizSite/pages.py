@@ -207,17 +207,16 @@ def get_session_user()-> User:
 
 @app.route("/view_quiz/<quiz_id>")
 def view_quiz(quiz_id : int):
-  
-    abort(404)
+    quiz = Quiz.from_id(quiz_id)
+    if quiz is None:
+       abort(404)
+
     if quiz.visibility == VisibilityEnum.PRIVATE:
         user = get_session_user()
         if (user.user_id != quiz.owner_id):
             abort(404)
     owner = User.from_id(quiz.owner_id)
     return render_base_template("_view-quiz.html", quiz=quiz, owner=owner)
-    quiz = Quiz.from_id(quiz_id)
-
-    if quiz is None:
         
 @app.route("/play-solo/<int:quiz_id>")
 def play_solo(quiz_id):
