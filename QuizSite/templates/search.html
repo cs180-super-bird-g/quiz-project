@@ -1,0 +1,24 @@
+{% extends "_base.html" %}
+{% import "_quizlist.html" as quizlist %}
+{% block title %}view-quiz{% endblock %}
+{% block content %}
+  <script src="{{ url_for('static', filename='search.js') }}" defer></script>
+  <div id="search-query">
+    <h1>Search</h1>
+    <form id="search-form">
+      <label>Search Query <input name="query" required value = {{ query }} ></label>
+      <button type="submit">Search</button>
+    </form>
+  </div>
+  <div id="quiz-list">
+    {% if quizzes|length > 0 %}
+      {{ quizlist.quiz_list(quizzes) }}
+    {% else %}
+      {% if query == "" %}
+        <p>Search above!!!1</p>
+      {% else %}
+        <p>No results found...</p>
+      {% endif %}
+    {% endif %}
+  </div>
+{% endblock %}
