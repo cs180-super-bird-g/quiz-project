@@ -2,11 +2,31 @@
 {% macro quiz_list(quizzes) -%}
   {% for quiz in quizzes %}
     <!-- debug -->
-    <div class='quiz-entry'>
-      <p>
+    <div class='quiz-entry' style="width:90%; display:flex; flex-direction: row; margin: 3px;">
+      <div style="background-color: #516AD2; width: 200px; height: 250px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap:20px;">
+        <div style="position: relative; display: inline-block; width: 125px;">
+          <img src="{{ url_for('static', filename='Rectangle 12.svg') }}" style="width: 100%; display: block;" alt="">
+          <p style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); margin: 0; width: 100%; text-align: center;">
+            ID: {{ quiz.quiz_id }}
+          </p>
+        </div>
+        <div style="position: relative; display: inline-block; width: 125px;">
+          <img src="{{ url_for('static', filename='Rectangle 11.svg') }}" style="width: 100%; display: block;" alt="">
+          <p style="position: absolute; top: 30%; left: 50%; transform: translate(-50%, -50%); margin: 0; width: 100%; text-align: center;">
+            Date Posted: <br/><span id="quiz-date{{ loop.index }}" data-timestamp="{{ quiz.time_created }}"></span><script>
+              (function() {
+                const timestamp = document.getElementById('quiz-date{{ loop.index }}').getAttribute('data-timestamp') * 1000;
+                const date = new Date(timestamp);
+                document.getElementById('quiz-date{{ loop.index }}').innerText = date.toLocaleDateString();
+              })();
+            </script>
+          </p>
+        </div>
+      </div>
+      <!-- <p>
 	  {{ quiz.quiz_id }} | {{ quiz.title }} | dat: {{ quiz.to_json() }}
       <br>
-      </p>
+      </p> -->
     </div>
     <!-- debug -->
   {% endfor %}
