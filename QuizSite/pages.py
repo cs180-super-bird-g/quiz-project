@@ -62,6 +62,8 @@ def logout():
 @app.route("/create_quiz", methods=["GET"])
 def create_quiz():
     user = get_session_user()
+    if not user.authority:
+        abort(403)
     owner_id = user.user_id
     title = "New Quiz"
     quiz = Quiz.new_quiz(title, owner_id)
@@ -221,5 +223,6 @@ def view_quiz(quiz_id : int):
         if (user.user_id != quiz.owner_id):
             abort(404)
     owner = User.from_id(quiz.owner_id)
+    quiz.add_view()
     return render_base_template("_view-quiz.html", quiz=quiz, owner=owner)
 
