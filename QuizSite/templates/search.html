@@ -1,5 +1,5 @@
 {% extends "_base.html" %}
-{% import "_quizlist.html" as quizlist %}
+{% import "_quizlist.html" as quizlist with context %}
 {% block title %}view-quiz{% endblock %}
 {% block content %}
   <script src="{{ url_for('static', filename='search.js') }}" defer></script>
