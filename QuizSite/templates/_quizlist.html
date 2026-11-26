@@ -1,0 +1,13 @@
+<!-- Declares the macro quiz_list that renders a list of quizzes -->
+{% macro quiz_list(quizzes) -%}
+  {% for quiz in quizzes %}
+    <!-- debug -->
+    <div class='quiz-entry'>
+      <p>
+	  {{ quiz.quiz_id }} | {{ quiz.title }} | dat: {{ quiz.to_json() }}
+      <br>
+      </p>
+    </div>
+    <!-- debug -->
+  {% endfor %}
+{%- endmacro %}

@@ -226,3 +226,12 @@ def view_quiz(quiz_id : int):
     quiz.add_view()
     return render_base_template("_view-quiz.html", quiz=quiz, owner=owner)
 
+@app.route("/search")
+def search():
+    query : str = request.args.get('query','')
+    sorted_filtered_quizzes = []
+    if query != '':
+        filtered_quizzes : list[Quiz] = Quiz.search_public(query)
+        sorted_filtered_quizzes = Quiz.sort_search_results(filtered_quizzes, query)
+    return render_base_template("search.html", query=query, quizzes=sorted_filtered_quizzes )
+

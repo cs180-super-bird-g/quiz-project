@@ -149,6 +149,12 @@ class Quiz():
         """Validates that the given description is valid for a Quiz"""
         # TODO: Do
         return True
+    @staticmethod
+    def sort_search_results(results : 'list[Quiz]', query : str) -> 'list[Quiz]':
+        """Given a list of search results and a string query, returns a list of
+        the results sorted by relevance."""
+        # TODO: Do
+        return results
     def load_quizdata(self, data : dict):
         """Parses the QuizData dict and fills in appropriate values.
            Used to retrieve question data from the DB"""
