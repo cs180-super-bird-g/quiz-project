@@ -2,12 +2,42 @@
 {% macro quiz_list(quizzes) -%}
   {% for quiz in quizzes %}
     <!-- debug -->
-    <div class='quiz-entry'>
-      <p>
-	  {{ quiz.quiz_id }} | {{ quiz.title }} | dat: {{ quiz.to_json() }}
-      <br>
-      </p>
-    </div>
+    <a href="{{ url_for('view_quiz', quiz_id=quiz.quiz_id) }}" class='quiz-entry' style="width:90%; display:flex; flex-direction: row; width:80%; height:100%;">
+      <div style="background-color: #516AD2; width: 20%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap:25px; padding-top:5px; padding-bottom:5px;">
+        <div style="position: relative; display: inline-block; width: 70%;">
+          <img src="{{ url_for('static', filename='Rectangle12.svg') }}" style="width: 100%; display: block;" alt="">
+          <p style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); margin: 0; width: 100%; text-align: center; color: #000000;">
+            ID: {{ quiz.quiz_id }}
+          </p>
+        </div>
+        <div style="position: relative; display: inline-block; width: 70%;">
+          <img src="{{ url_for('static', filename='Rectangle11.svg') }}" style="width: 100%; display: block;" alt="">
+          <p style="position: absolute; top: 30%; left: 50%; transform: translate(-50%, -50%); margin: 0; width: 100%; text-align: center; color: #000000;">
+            Date Posted: <br/><span id="quiz-date{{ loop.index }}" data-timestamp="{{ quiz.time_created }}"></span><script>
+              (function() {
+                const timestamp = document.getElementById('quiz-date{{ loop.index }}').getAttribute('data-timestamp') * 1000;
+                const date = new Date(timestamp);
+                document.getElementById('quiz-date{{ loop.index }}').innerText = date.toLocaleDateString();
+              })();
+            </script>
+          </p>
+        </div>
+      </div>
+      <div style="background-color: #FFD631; width: 80%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top:5px; padding-bottom:5px;">
+        <div style="position: relative; display: flex; width: 100%; align-items: center; justify-content: center;">
+          <img src="{{ url_for('static', filename='Rectangle13.svg') }}" style="width: 100%; height:95%; display: block;" alt="">
+          <h1 style="position: absolute; top: 18%; left: 50%; transform: translate(-50%, -50%); margin: 0; width: 90%; text-align: left; color: #000000; font-weight:normal">
+            {{ quiz.title }}
+          </h1>
+          <p style="position: absolute; top: 35%; left: 50%; transform: translate(-50%, -50%); margin: 0; width: 90%; text-align: left; color: #797979; font-weight:normal">
+            Made By: {% set owner = User.from_id(quiz.owner_id) %} {{ owner.name }}
+          </p>
+          <p style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); margin: 0; width: 90%; text-align: left; color: #000000; font-weight:normal">
+            Total Questions: {{ quiz.questions|length }}
+          </p>
+        </div>
+      </div>
+    </a>
     <!-- debug -->
   {% endfor %}
 {%- endmacro %}

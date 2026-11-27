@@ -1,24 +1,25 @@
 {% extends "_base.html" %}
-{% import "_quizlist.html" as quizlist %}
+{% import "_quizlist.html" as quizlist with context %}
 {% block title %}view-quiz{% endblock %}
 {% block content %}
   <script src="{{ url_for('static', filename='search.js') }}" defer></script>
-  <div id="search-query">
-    <h1>Search</h1>
-    <form id="search-form">
-      <label>Search Query <input name="query" required value = {{ query }} ></label>
-      <button type="submit">Search</button>
-    </form>
-  </div>
-  <div id="quiz-list">
-    {% if quizzes|length > 0 %}
-      {{ quizlist.quiz_list(quizzes) }}
-    {% else %}
-      {% if query == "" %}
-        <p>Search above!!!1</p>
+  <div class="page-body" style="flex-direction: column; height:100%; justify-content:flex-start; overflow-y:scroll;">
+    <div id="search-query" style="width:85%; margin-top: 2%;">
+      <form id="search-form" style="display:flex; flex-direction: row; width:100%;">
+        <input name="query" placeholder="Search" style="width:100%; font-size:large" required value = {{ query }} >
+        <button type="submit">Search</button>
+      </form>
+    </div>
+    <div id="quiz-list" style="margin-top: 5%; margin-bottom: 5%; display:flex; flex-direction:column; gap: 5em; align-items: center; justify-content: center; width:100%;">
+      {% if quizzes|length > 0 %}
+        {{ quizlist.quiz_list(quizzes) }}
       {% else %}
-        <p>No results found...</p>
+        {% if query == "" %}
+          <p>Search above!!!1</p>
+        {% else %}
+          <p>No results found...</p>
+        {% endif %}
       {% endif %}
-    {% endif %}
+    </div>
   </div>
 {% endblock %}
