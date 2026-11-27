@@ -220,8 +220,10 @@ def view_quiz(quiz_id : int):
         
 @app.route("/play-solo/<int:quiz_id>")
 def play_solo(quiz_id):
-  
-    abort(404, "Quiz not found")
+    
+    quiz = Quiz.from_id(quiz_id)
+    if not quiz:
+        abort(404, "Quiz not found")
 
     questions = []
 
