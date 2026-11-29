@@ -420,7 +420,7 @@
         });
     }
 
-    // Submit quiz (placeholder for backend grading)
+    // Submit quiz (placeholder for backend grading) and return to quiz view
     if(submitButton) {
         submitButton.addEventListener("click", () => {
 
@@ -430,6 +430,8 @@
                 quizMessage.textContent =
                     "Answers collected! Submission functionality is not connected yet.";
             }
+
+             window.location.href = "{{ url_for('view_quiz', quiz_id = quiz_id) }}";
 
         });
     }
