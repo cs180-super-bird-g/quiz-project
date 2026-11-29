@@ -2,13 +2,12 @@
 {% block title %}view-quiz{% endblock %}
 {% block content %}
   <script src="{{ url_for('static', filename='signup.js') }}" defer></script>
-  <section id="register-view">
-    <h1>SignUp</h1>
-    <form id="register-form">
-      <label>Email <input id="register-email" name="email" type="email" required></label>
-      <label>Username <input id="register-user" name="name" type="username" required></label>
-      <label>Password <input name="password" type="password" required></label>
-      <button type="submit">Create Account</button>
+  <section id="register-view" style="background-color: #37349C; height:100%; width:100%; margin:0; padding:0; display:flex; justify-content:center; align-items:center;">
+    <form id="register-form" style="background-color: #FFD631; border-radius:35px; height:60%; width:50%; display:flex; flex-direction:column; justify-content:center; align-items:center;">
+      <input id="register-email" placeholder="Enter Email" name="email" type="email" style="background-color:#ffffff; border: 0; border-radius:15px; width: 75%; font-size: 3em; padding: 5px; text-align: center;" required>
+      <input id="register-user" placeholder="Enter Username" name="name" type="username" style="background-color:#ffffff; border: 0; border-radius:15px; width: 75%; font-size: 3em; padding: 5px; text-align: center; margin-top: 1em;" required>
+      <input id="register-password" placeholder="Enter Password" name="password" type="password" style="background-color:#ffffff; border: 0; border-radius:15px; width: 75%; font-size: 3em; padding: 5px; text-align: center; margin-top: 1em;" required>
+      <button type="submit" class="buttonPadding" style="background-color: #4967C8; color:#ffffff; border-radius:15px; border: 0; width: 60%; font-size: 2.5em; font-weight: bold; padding: 5px; text-align: center; margin-top: 1.5em;">Create Account</button>
     </form>
   </section>
 {% endblock %}

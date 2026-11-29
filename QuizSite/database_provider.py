@@ -1,4 +1,12 @@
 
+class DuplicateUserError(Exception):
+    """A user field conflicts with an existing user record."""
+
+    def __init__(self, field):
+        super().__init__(f'Duplicate user {field}')
+        self.field = field
+
+
 class DatabaseProvider:
     def get_user_data(self, user_id : int) -> dict:
         """Returns user data as a dictionary. Throws ValueError if no record for given id.
@@ -53,7 +61,15 @@ class DatabaseProvider:
     def get_user_by_token(self, digest):
         raise NotImplementedError
 
+    def list_quizzes_by_owner(self, owner_id : int):
+        raise NotImplementedError
+
     def list_public_quizzes(self):
+        raise NotImplementedError
+
+    def filter_public_quizzes(self, filter_string : str):
+        """Returns all public quizzes that contain the filter_string as a
+        substring in their title or description."""
         raise NotImplementedError
 
     def update_account(self, user_id, name, password_hash, token, email):

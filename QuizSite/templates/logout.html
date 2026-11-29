@@ -1,0 +1,10 @@
+{% extends "_base.html" %}
+{% block title %}Logout{% endblock %}
+{% block content %}
+<h1>Logout</h1>
+<form method="post" action="{{ url_for('logout') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <button type="submit">Confirm logout</button>
+</form>
+<a href="{{ url_for('home') }}">Cancel</a>
+{% endblock %}

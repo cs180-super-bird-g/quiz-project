@@ -43,7 +43,7 @@ async function api(path, method = "GET", body, authenticated = true) {
   const response = await fetch(path, {
     method,
     headers,
-    credentials: "omit",
+    credentials: "same-origin",
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const data = response.status === 204 ? null : await response.json();

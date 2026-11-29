@@ -3,6 +3,8 @@
 # subfiles.
 from os import abort
 from init import *
+import secrets
+from api.common import transaction
 from database import Quiz, VisibilityEnum
 from database import Question, ChoiceOption, ChoiceQuestion, ResponseQuestion
 from database import User
@@ -13,7 +15,6 @@ from database import ChoiceOption
 from flask import Flask, render_template, abort
 from api import auth
 from data_common import AuthorityEnum
-from database_functions import get_provider
 
 def render_base_template(template_name : str, **kwargs):
     """Renders a template while also including common information"""
@@ -39,15 +40,36 @@ def signup():
 @app.route("/login")
 def login():
     return render_base_template("login.html" )
-@app.route("/logout")
+@app.route("/api-demo")
+def api_demo():
+    """Standalone account and quiz API reference page."""
+    return render_template("auth_demo.html")
+
+@app.route("/logout", methods=["GET", "POST"])
+@transaction
 def logout():
+    token = request.cookies.get('auth', '')
+    csrf_token = auth.token_hash('logout:' + token) if token else ''
+    if request.method == 'GET':
+        response = make_response(render_base_template("logout.html", csrf_token=csrf_token))
+        response.headers['Cache-Control'] = 'no-store'
+        return response
+    # A cross-site form cannot read this hidden value from the confirmation page.
+    submitted = request.form.get('csrf_token', '')
+    if not token or not secrets.compare_digest(submitted.encode('utf-8'), csrf_token.encode('utf-8')):
+        abort(403)
+    user = User.from_token(auth.token_hash(token))
+    if user is not None:
+        user.set_token_digest('')
     resp = make_response(redirect(url_for("home")))
-    resp.delete_cookie('auth')
+    resp.delete_cookie('auth', path='/')
     return resp
 
 @app.route("/create_quiz", methods=["GET"])
 def create_quiz():
     user = get_session_user()
+    if not user.authority:
+        abort(403)
     owner_id = user.user_id
     title = "New Quiz"
     quiz = Quiz.new_quiz(title, owner_id)
@@ -194,16 +216,8 @@ def get_session_user()-> User:
     token = request.cookies.get('auth')
     if token is None:
         return get_guest_user()
-    token = auth.token_hash(token)
-    user = get_provider().get_user_by_token(token)
-
-    # TODO: Remove this after API User handling is refactored
-    if (user is None):
-        return get_guest_user()
-    if not (user is User):
-        user = User.from_id(user['UserId'])
-
-    return user # type: ignore
+    user = User.from_token(auth.token_hash(token))
+    return user if user is not None else get_guest_user()
 
 @app.route("/view_quiz/<quiz_id>")
 def view_quiz(quiz_id : int):
@@ -216,6 +230,7 @@ def view_quiz(quiz_id : int):
         if (user.user_id != quiz.owner_id):
             abort(404)
     owner = User.from_id(quiz.owner_id)
+    quiz.add_view()
     return render_base_template("_view-quiz.html", quiz=quiz, owner=owner)
         
 @app.route("/play-solo/<int:quiz_id>")
@@ -258,3 +273,13 @@ def play_solo(quiz_id):
         questions=questions,
         user=get_session_user()
     )
+  
+@app.route("/search")
+def search():
+    query : str = request.args.get('query','')
+    sorted_filtered_quizzes = []
+    if query != '':
+        filtered_quizzes : list[Quiz] = Quiz.search_public(query)
+        sorted_filtered_quizzes = Quiz.sort_search_results(filtered_quizzes, query)
+    return render_base_template("search.html", query=query, quizzes=sorted_filtered_quizzes, User=User)
+

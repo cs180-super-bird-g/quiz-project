@@ -38,9 +38,10 @@ The shared SQLite file is `QuizSite/db/db.sqlite`. Both the API and the
 Initialization also happens on first database access. `initialize.py` preserves
 existing records. Set Flask's `DATABASE` config to use a different file.
 
-`login.py` and `password.py` handle registration/password verification
-through this provider. New passwords use bcrypt; existing scrypt hashes still
-work. Tokens and HTTP responses are handled by the API package.
+`User` handles account creation, credential verification, and account updates
+through the provider. `password.py` hashes and verifies passwords; `login.py`
+delegates to `User` for callers using those helpers. New passwords use bcrypt;
+existing scrypt hashes still work. The API handles bearer headers and HTTP responses.
 
 ## API and database layout
 
@@ -84,7 +85,7 @@ source .venv/bin/activate
 python3 run_auth_demo.py
 ```
 
-Open http://127.0.0.1:5011/login. On a fresh demo database, use
+Open http://127.0.0.1:5011/api-demo. On a fresh demo database, use
 `demo@example.com` / `demo-password-123`.
 
 The page has login, current-user debug details with Logout/Edit buttons,
@@ -96,10 +97,5 @@ persists edits; restarting does not reset your credentials.
 
 See [the wiring guide](docs/auth-demo.md) and the commented
 `QuizSite/static/auth_demo.js`. Authentication is **bearer only**, with the token
-in this tab's `sessionStorage`; no login cookies are used.
-
-## API database-query coverage
-
-See [the route-to-query map](docs/api-db-queries.md). View and practice-start
-POST endpoints use the provider increment methods. The remaining
-owner-list query is tracked in [TODO #22](https://github.com/cs180-super-bird-g/quiz-project/issues/22).
+in this tab's `sessionStorage`. Same-origin requests allow logout to clear the
+main frontend's auth cookie as well.

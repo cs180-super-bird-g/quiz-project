@@ -1,38 +1,32 @@
 """Account registration, login, profile changes, and removal."""
-import sqlite3
-import login as login_service
-
-from flask import Blueprint, jsonify
+from flask import Blueprint, jsonify, make_response
 
 from .auth import (
     current_user,
-    hash_password,
     new_token,
     require_current_password,
     validate_password,
 )
 from .common import APIError, read_body, transaction
 from .validation import validate_email, validate_name
-from database_functions import get_provider
+from data_user import User
+from database_provider import DuplicateUserError
 
 accounts = Blueprint('accounts', __name__, url_prefix='/api')
 
 
-def public_user(user):
-    return {'id': user['UserId'], 'name': user['Name'], 'time_created': user['TimeCreated']}
-
-
 def account_user(user):
     """Private profile returned only to the authenticated account owner."""
-    return {**public_user(user), 'email': user['Email']}
+    return user.to_account_dict()
 
 
 def account_conflict(error):
-    if 'users.name' in str(error).lower():
-        raise APIError('Username already taken', 409) from None
-    if 'users.email' in str(error).lower():
-        raise APIError('Email already taken', 409) from None
-    raise error
+    message = (
+        'Username already taken'
+        if error.field == 'name'
+        else 'Email already taken'
+    )
+    raise APIError(message, 409) from None
 
 
 @accounts.post('/auth/register')
@@ -42,14 +36,13 @@ def register():
     name = validate_name(body['name'])
     email = validate_email(body['email']) if 'email' in body else ''
     validate_password(body['password'])
-    provider = get_provider()
     try:
-        user = login_service.registerUser(name, body['password'], provider, email=email)
-    except sqlite3.IntegrityError as error:
+        user = User.new_user(name, body['password'], email=email)
+    except DuplicateUserError as error:
         account_conflict(error)
 
     token, digest = new_token()
-    provider.set_user_token(user['UserId'], digest)
+    user.set_token_digest(digest)
     return jsonify(token=token, token_type='Bearer', user=account_user(user)), 201
 
 
@@ -68,12 +61,11 @@ def login():
         identifier = body['name'].strip()
     if not isinstance(body['password'], str) or not body['password']:
         raise APIError('Password must be a non-empty string')
-    provider = get_provider()
-    user = login_service.loginUser(identifier, body['password'], provider, by_email=by_email)
-    if user is None:
+    user = User.from_email(identifier) if by_email else User.from_name(identifier)
+    if user is None or not user.verify_password(body['password']):
         raise APIError('Invalid email or password' if by_email else 'Invalid name or password', 401)
     token, digest = new_token()
-    provider.set_user_token(user['UserId'], digest)
+    user.set_token_digest(digest)
     return jsonify(token=token, token_type='Bearer', user=account_user(user))
 
 
@@ -90,20 +82,15 @@ def edit_account():
     if not {'name', 'email', 'password'} & body.keys():
         raise APIError('Provide a name, email, or password to change')
     require_current_password(user, body)
-    name = validate_name(body['name']) if 'name' in body else user['Name']
-    email = validate_email(body['email']) if 'email' in body else user['Email']
-    password_hash = user['PasswordHash']
-    digest = user['Token']
+    name = validate_name(body['name']) if 'name' in body else user.name
+    email = validate_email(body['email']) if 'email' in body else user.email
     if 'password' in body:
-        password_hash = hash_password(body['password'])
-        digest = ''  # A password change requires a new login.
-    provider = get_provider()
+        validate_password(body['password'])
     try:
-        provider.update_account(user['UserId'], name, password_hash, digest, email)
-    except sqlite3.IntegrityError as error:
+        user.update_account(name, email, password=body.get('password'))
+    except DuplicateUserError as error:
         account_conflict(error)
-    updated = provider.get_user_data(user['UserId'])
-    return jsonify(account_user(updated))
+    return jsonify(account_user(user))
 
 
 @accounts.delete('/auth/me')
@@ -112,10 +99,9 @@ def remove_account():
     user = current_user()
     body = read_body({'current_password'}, {'current_password'})
     require_current_password(user, body)
-    provider = get_provider()
-    if provider.user_has_quizzes(user['UserId']):
+    if user.has_quizzes():
         raise APIError('Delete your quizzes before removing your account', 409)
-    provider.delete_user(user['UserId'])
+    user.delete()
     return '', 204
 
 
@@ -123,14 +109,15 @@ def remove_account():
 @transaction
 def logout():
     user = current_user()
-    get_provider().set_user_token(user['UserId'], '')
-    return '', 204
+    user.set_token_digest('')
+    response = make_response('', 204)
+    response.delete_cookie('auth', path='/')
+    return response
 
 
 @accounts.get('/users/<int:user_id>')
 def get_user(user_id):
-    try:
-        user = get_provider().get_user_data(user_id)
-    except ValueError:
+    user = User.from_id(user_id)
+    if user is None:
         raise APIError('User not found', 404) from None
-    return jsonify(public_user(user))
+    return jsonify(user.to_public_dict())

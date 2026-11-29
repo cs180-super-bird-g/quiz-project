@@ -54,6 +54,23 @@ class Quiz():
             return Quiz.from_data(data)
         except ValueError:
             return None
+
+    @staticmethod
+    def list_public() -> list['Quiz']:
+        """Return public quizzes as model instances."""
+        return [
+            Quiz.from_data(data)
+            for data in db.provider.list_public_quizzes()
+        ]
+
+    @staticmethod
+    def list_by_owner(owner_id: int) -> list['Quiz']:
+        return [Quiz.from_data(data) for data in db.provider.list_quizzes_by_owner(owner_id)]
+
+    @staticmethod
+    def search_public(query: str) -> list['Quiz']:
+        return [Quiz.from_data(data) for data in db.provider.filter_public_quizzes(query)]
+
     @staticmethod
     def from_data(data : dict) -> 'Quiz':
         quiz = Quiz()
@@ -132,7 +149,12 @@ class Quiz():
         """Validates that the given description is valid for a Quiz"""
         # TODO: Do
         return True
-
+    @staticmethod
+    def sort_search_results(results : 'list[Quiz]', query : str) -> 'list[Quiz]':
+        """Given a list of search results and a string query, returns a list of
+        the results sorted by relevance."""
+        # TODO: Do
+        return results
     def load_quizdata(self, data : dict):
         """Parses the QuizData dict and fills in appropriate values.
            Used to retrieve question data from the DB"""
@@ -175,6 +197,10 @@ class Quiz():
         self.practice_plays += 1
 
         db.provider.increment_quiz_practice_plays(self.quiz_id)
+
+    def delete(self):
+        """Delete this quiz and its associated provider-managed data."""
+        db.provider.delete_quiz(self.quiz_id)
 
     def update_record(self):
         """Updates the database record of the Quiz entry with the calling object's data.
