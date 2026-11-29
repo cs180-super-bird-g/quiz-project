@@ -251,7 +251,26 @@ def play_solo(quiz_id):
         questions=questions,
         user=get_session_user()
     )
-  
+
+@app.route("/play-group/<int:quiz_id>")
+def play_group(quiz_id):
+    
+    quiz = Quiz.from_id(quiz_id)
+    if not quiz:
+        abort(404, "Quiz not found")
+
+    questions = []
+
+    for question in quiz.questions:
+        questions.append(question.to_dict())
+
+    return render_template(
+        "_play_group.html",
+        quiz_title=quiz.title,
+        questions=questions,
+        user=get_session_user()
+    )
+
 @app.route("/search")
 def search():
     query : str = request.args.get('query','')

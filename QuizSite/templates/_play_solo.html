@@ -25,6 +25,10 @@
                     <button id="next-btn" type="button">
                         Next →
                     </button>
+
+                    <button id="submit-btn" type="button" disabled>
+                        Submit
+                    </button>
                 </nav>
             </header>
 
@@ -283,78 +287,117 @@
 
             const optionButtons = answersContainer.querySelectorAll(".answer-option");
 
-optionButtons.forEach((button, index) => {
-    button.addEventListener("click", () => {
-        if (advanceTimer) {
-            clearTimeout(advanceTimer);
-            advanceTimer = null;
-        }
+            optionButtons.forEach((button, index) => {
+                button.addEventListener("click", () => {
+                    if (advanceTimer) {
+                        clearTimeout(advanceTimer);
+                        advanceTimer = null;
+                    }
 
-        optionButtons.forEach(btn => {
-            btn.classList.remove("selected");
-            btn.disabled = true;
-        });
+                    optionButtons.forEach(btn => {
+                        btn.classList.remove("selected");
+                        btn.disabled = true;
+                    });
 
-        button.classList.add("selected");
-        selectedAnswers[currentQuestion] = index;
+                    button.classList.add("selected");
+                    selectedAnswers[currentQuestion] = index;
 
-        const option = options[index];
-        if (isOptionCorrect(option)) {
-            button.classList.add("correct");
-            button.textContent = `${option.text} (Correct)`;
-        } else {
-            button.classList.add("incorrect");
-            button.textContent = `${option.text} (Incorrect)`;
-        }
+                    const option = options[index];
+                    if (isOptionCorrect(option)) {
+                        button.classList.add("correct");
+                        button.textContent = `${option.text} (Correct)`;
+                    } else {
+                        button.classList.add("incorrect");
+                        button.textContent = `${option.text} (Incorrect)`;
+                    }
 
-        advanceTimer = setTimeout(() => {
-            if (currentQuestion < questions.length - 1) {
-                currentQuestion++;
-                displayQuestion();
-            } else if (submitButton) {
-                submitButton.disabled = false;
-            }
-        }, 500);
-    });
-});
+                    advanceTimer = setTimeout(() => {
+                        if (currentQuestion < questions.length - 1) {
+                            currentQuestion++;
+                            displayQuestion();
+                        } else if (submitButton) {
+                            submitButton.disabled = false;
+                        }
+                    }, 500);
+                });
+            });
         }
         // Free response question
         else if (question.keyword === "response") {
+            const wrapper = document.createElement("div");
+            wrapper.style.gridColumn = "1 / -1";
+            wrapper.style.display = "flex";
+            wrapper.style.flexDirection = "column";
+            wrapper.style.gap = "12px";
 
             const input = document.createElement("input");
-
             input.type = "text";
             input.className = "answer-option";
-            input.placeholder = "Enter your answer...";
-
+            input.placeholder = "Enter your answer and press Enter...";
             input.value = selectedAnswers[currentQuestion] || "";
 
+            const feedback = document.createElement("p");
+            feedback.style.margin = "0";
+            feedback.style.fontSize = "14px";
+
+            const expectedAnswers = Array.isArray(question.answers)
+                ? question.answers.map(ans => String(ans).trim().toLowerCase())
+                : [];
+
             input.addEventListener("input", () => {
-
                 selectedAnswers[currentQuestion] = input.value;
-
             });
 
-            answersContainer.appendChild(input);
+            input.addEventListener("keydown", (event) => {
+                if (event.key === "Enter") {
+                    event.preventDefault();
 
+                    if (advanceTimer) {
+                        clearTimeout(advanceTimer);
+                        advanceTimer = null;
+                    }
+
+                    const userAnswer = input.value.trim();
+                    selectedAnswers[currentQuestion] = userAnswer;
+                    input.disabled = true;
+
+                    const isCorrect = expectedAnswers.includes(userAnswer.toLowerCase());
+                    input.classList.remove("correct", "incorrect");
+
+                    if (isCorrect) {
+                        input.classList.add("correct");
+                        feedback.textContent = "Correct!";
+                        feedback.style.color = "#155724";
+                    } else {
+                        input.classList.add("incorrect");
+                        const expectedDisplay = Array.isArray(question.answers) && question.answers.length > 0
+                            ? ` Expected: ${question.answers[0]}`
+                            : "";
+                        feedback.textContent = `Incorrect.${expectedDisplay}`;
+                        feedback.style.color = "#721c24";
+                    }
+
+                    advanceTimer = setTimeout(() => {
+                        advanceTimer = null;
+                        if (currentQuestion < questions.length - 1) {
+                            currentQuestion++;
+                            displayQuestion();
+                        } else if (submitButton) {
+                            submitButton.disabled = false;
+                        }
+                    }, 500);
+                }
+            });
+
+            wrapper.appendChild(input);
+            wrapper.appendChild(feedback);
+            answersContainer.appendChild(wrapper);
         }
-
-
-        // Unsupported question
-        else {
-
-            if(questionText) {
-                questionText.textContent += " (Unsupported question type)";
-            }
-
+        if(currentQuestion === questions.length - 1 && submitButton) {
+            submitButton.disabled = false;
+        } else if(submitButton) {
+            submitButton.disabled = true;
         }
-
-
-        // Navigation buttons
-        prevButton.disabled = currentQuestion === 0;
-
-        nextButton.disabled = currentQuestion === questions.length - 1;
-
     }
 
     if(prevButton){
