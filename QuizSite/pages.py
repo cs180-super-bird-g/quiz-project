@@ -242,30 +242,8 @@ def play_solo(quiz_id):
 
     questions = []
 
-    # Convert Python question objects into dictionaries
-    # that can safely be sent to the frontend.
     for question in quiz.questions:
-
-        if isinstance(question, ChoiceQuestion):
-
-            questions.append({
-                "text": question.text,
-                "keyword": "choice",
-                "options": [
-                    {
-                        "text": option.text
-                    }
-                    for option in question.options
-                    if option.text.strip() != ""
-                ]
-            })
-
-        elif isinstance(question, ResponseQuestion):
-
-            questions.append({
-                "text": question.text,
-                "keyword": "response"
-            })
+        questions.append(question.to_dict())
 
     return render_template(
         "_play_solo.html",
