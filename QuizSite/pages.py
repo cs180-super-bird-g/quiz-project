@@ -255,5 +255,6 @@ def play_solo(quiz_id):
     return render_template(
         "_play_solo.html",
         quiz_title=quiz.title,
-        questions=questions
+        questions=questions,
+        user=get_session_user()
     )
