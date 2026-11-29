@@ -32,8 +32,11 @@
           <p style="position: absolute; top: 35%; left: 50%; transform: translate(-50%, -50%); margin: 0; width: 90%; text-align: left; color: #797979; font-weight:normal">
             Made By: {% set owner = User.from_id(quiz.owner_id) %} {{ owner.name }}
           </p>
-          <p style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); margin: 0; width: 90%; text-align: left; color: #000000; font-weight:normal">
+          <p style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); margin: 0; width: 90%; text-align: left; color: #797979; font-weight:normal">
             Total Questions: {{ quiz.questions|length }}
+          </p>
+          <p style="position: absolute; top: 65%; left: 50%; transform: translate(-50%, -50%); margin: 0; width: 90%; text-align: left; color: #000000; font-weight:normal; white-space: nowrap; overflow:hidden; text-overflow: ellipsis;">
+            {{ quiz.description }}
           </p>
         </div>
       </div>
