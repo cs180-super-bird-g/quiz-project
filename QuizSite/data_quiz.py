@@ -221,3 +221,4 @@ class Quiz():
         d['QuizData'] = json.dumps(self.get_quizdata())
 
         db.provider.update_quiz_data(self.quiz_id, d)
+        

@@ -1,12 +1,18 @@
 # File containing routes to visible pages and similar stuff.
 # Can be split into multiple files but importing this file should also load all
 # subfiles.
+from os import abort
 from init import *
 import secrets
 from api.common import transaction
 from database import Quiz, VisibilityEnum
 from database import Question, ChoiceOption, ChoiceQuestion, ResponseQuestion
 from database import User
+from database import ChoiceQuestion
+from database import ResponseQuestion
+from database import Question
+from database import ChoiceOption
+from flask import Flask, render_template, abort
 from api import auth
 from data_common import AuthorityEnum
 
@@ -224,7 +230,8 @@ def get_session_user()-> User:
 def view_quiz(quiz_id : int):
     quiz = Quiz.from_id(quiz_id)
     if quiz is None:
-        abort(404)
+       abort(404)
+
     if quiz.visibility == VisibilityEnum.PRIVATE:
         user = get_session_user()
         if (user.user_id != quiz.owner_id):
@@ -232,6 +239,45 @@ def view_quiz(quiz_id : int):
     owner = User.from_id(quiz.owner_id)
     quiz.add_view()
     return render_base_template("_view-quiz.html", quiz=quiz, owner=owner)
+        
+@app.route("/play-solo/<int:quiz_id>")
+def play_solo(quiz_id):
+    
+    quiz = Quiz.from_id(quiz_id)
+    if not quiz:
+        abort(404, "Quiz not found")
+
+    questions = []
+
+    for question in quiz.questions:
+        questions.append(question.to_dict())
+
+    return render_template(
+        "_play_solo.html",
+        quiz_title=quiz.title,
+        questions=questions,
+        user=get_session_user(),
+        quiz_id=quiz_id
+    )
+
+@app.route("/play-group/<int:quiz_id>")
+def play_group(quiz_id):
+    
+    quiz = Quiz.from_id(quiz_id)
+    if not quiz:
+        abort(404, "Quiz not found")
+
+    questions = []
+
+    for question in quiz.questions:
+        questions.append(question.to_dict())
+
+    return render_template(
+        "_play_group.html",
+        quiz_title=quiz.title,
+        questions=questions,
+        user=get_session_user()
+    )
 
 @app.route("/search")
 def search():
