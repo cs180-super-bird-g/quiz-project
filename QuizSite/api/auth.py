@@ -9,8 +9,8 @@ from data_user import User
 
 
 def validate_password(password):
-    if not isinstance(password, str) or not 15 <= len(password) <= 128:
-        raise APIError('Password must be 15-128 characters')
+    if not isinstance(password, str) or not 5 <= len(password) <= 128:
+        raise APIError('Password must be 5-128 characters')
     if len(password.encode('utf-8')) > 72:
         raise APIError('Password must be at most 72 UTF-8 bytes')
 
