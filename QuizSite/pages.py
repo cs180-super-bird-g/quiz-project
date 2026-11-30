@@ -84,8 +84,14 @@ def edit_quiz(quiz_id : int = None):
     if request.method == "POST":
         new_title = request.form.get("quiz-title")
         if new_title:
-            quiz.title = new_title
-            quiz.update_record()
+            if quiz.is_title_valid(new_title):
+                quiz.title = new_title
+                quiz.update_record()
+        new_description = request.form.get("quiz-description")
+        if new_description:
+            if quiz.is_description_valid(new_description):
+                quiz.description = new_description
+                quiz.update_record()
         new_visibility = request.form.get("quiz-visibility")
         if new_visibility:
             quiz.visibility = VisibilityEnum[new_visibility]

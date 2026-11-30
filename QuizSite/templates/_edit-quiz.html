@@ -7,6 +7,9 @@
         <form id="quiz-title" method="POST" style="display: flex; margin: 0;">
             <input type="text" id="quiz-title" name="quiz-title" value="{{ quiz.title if quiz.title else '' }}" style="width: 95%; text-align: left; font-size: 1.5em; border: 1px solid #000000; resize: none;" required>
         </form>
+        <form id="quiz-description" method="POST" style="display: flex; margin: 0;">
+            <input type="text" id="quiz-description" placeholder="A quiz about {{quiz.title}}" name="quiz-description" value="{{ quiz.description if quiz.description else '' }}" style="width: 95%; text-align: left; font-size: 1.5em; border: 1px solid #000000; resize: none;" required>
+        </form>
         <div style="display: flex; flex-direction: column; gap: 10px; height: 90%; overflow-y: scroll;">
             {% for question in quiz.questions %}
                 <div style="display: flex; align-items: center; justify-content: center; gap: 10px; margin-right:10px;">
