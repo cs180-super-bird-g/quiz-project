@@ -25,7 +25,8 @@ def index():
 
 @app.route("/home")
 def home():
-    return render_base_template("_placeholder.html")
+    return redirect(url_for("search"))
+    # return render_base_template("_placeholder.html")
 
 @app.route("/signup")
 def signup():
