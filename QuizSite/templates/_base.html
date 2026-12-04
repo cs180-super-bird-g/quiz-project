@@ -16,6 +16,11 @@
 				<div id="navbar-menu">
 					{% if user.authority %}
 					<p style="color: #ffffff; font-size: 2em; font-weight: bold;">{{ user.name }}</p>
+						{% if __my_quizzes__ is defined %}
+							<a href="{{ url_for('home') }}" class="nav-link buttonPadding" style="background-color: #ffffff; color: #000000; text-decoration: none; border-radius: 15px; font-size: 1.5em;">Home</a>
+						{% else %}
+							<a href="{{ url_for('my_quizzes') }}" class="nav-link buttonPadding" style="background-color: #ffffff; color: #000000; text-decoration: none; border-radius: 15px; font-size: 1.5em;">My Quizzes</a>
+						{% endif %}
 						<a href="{{ url_for('create_quiz') }}" class="nav-link buttonPadding" style="background-color: #ffffff; color: #000000; text-decoration: none; border-radius: 15px; font-size: 1.5em;">Create Quiz</a>
 						<a href="{{ url_for('logout') }}" class="nav-link buttonPadding" style="background-color: #ffffff; color: #000000; text-decoration: none; border-radius: 15px; font-size: 1.5em;">Logout</a>
 					{% else %}

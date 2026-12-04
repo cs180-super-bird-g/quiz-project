@@ -19,7 +19,7 @@ from data_common import AuthorityEnum
 def render_base_template(template_name : str, **kwargs):
     """Renders a template while also including common information"""
     user = get_session_user()
-    return render_template(template_name, user=user, **kwargs)
+    return render_template(template_name, user=user, Quiz=Quiz, User=User, **kwargs)
 
 # @app.route("/favicon.ico")
 # def favicon():
@@ -286,5 +286,14 @@ def search():
     if query != '':
         filtered_quizzes : list[Quiz] = Quiz.search_public(query)
         sorted_filtered_quizzes = Quiz.sort_search_results(filtered_quizzes, query)
-    return render_base_template("search.html", query=query, quizzes=sorted_filtered_quizzes, User=User)
+    return render_base_template("search.html", query=query, quizzes=sorted_filtered_quizzes)
 
+@app.route("/my_quizzes")
+def my_quizzes():
+    user = get_session_user()
+
+    if user.authority == AuthorityEnum.GUEST:
+        abort(403)
+
+    quizzes = Quiz.list_by_owner(user.user_id)
+    return render_base_template("my_quizzes.html", quizzes=quizzes)
