@@ -5,7 +5,7 @@
 <div id="view-quiz" class="page-body">
 	<div id="quiz-container" style="align-self: flex-end; justify-self:flex-end;">
 		<!-- top of the quiz -->
-		<div style="margin-left:5em; margin-bottom:5em; flex-direction: row; display: flex; width: 90%;">
+		<div style="margin-left:5em; margin-bottom:5em; flex-direction: row; display: flex; width: 90%; ">
 			<!-- top left info -->
 			<div style="flex-direction: column; display: flex; align-items: flex-start;">
 				<h1 style="font-size: 40px;">{{quiz.title}}</h1>
@@ -24,23 +24,29 @@
 			</div>
 
 			<!-- actions doable to quiz -->
-			<div style="flex-direction: row; display: flex; align-self:flex-end; margin-left: auto;">
+			<div style="display: grid; grid-auto-flow: column; grid-auto-columns: 150px; gap: 4em; align-self:flex-end; margin-left: auto; height: 100%; ">
 				{% if user.user_id == quiz.owner_id %}
-					<a href="{{ url_for('edit_quiz', quiz_id=quiz.quiz_id) }}" style="position: relative; display: inline-block;">
-						<p id="bookmark-text">Edit</p>
-						<image src="{{ url_for('static', filename='bookmark.svg') }}" id="bookmark"></image>
+					<a href="{{ url_for('edit_quiz', quiz_id=quiz.quiz_id) }}" style="position: relative; display: inline-block; width: 100%; ">
+						<img src="{{ url_for('static', filename='bookmark.svg') }}" style="width: 100%; display: block;" alt="">
+						<p id="bookmark-text" style="position: absolute; top: 20%; left: 50%; transform: translate(-50%, -50%); margin: 0;">
+							Edit
+						</p>
 					</a>
 				{% endif %}
 				{% if user.authority > 0 %}
-					<a href="{{ url_for('home') }}" style="position: relative; display: inline-block;">
-						<p id="bookmark-text">Host</p>
-						<image src="{{ url_for('static', filename='bookmark.svg') }}" id="bookmark"></image>
+					<a href="{{ url_for('home') }}" style="position: relative; display: inline-block; width: 100%; ">
+						<img src="{{ url_for('static', filename='bookmark.svg') }}" style="width: 100%; display: block;" alt="">
+						<p id="bookmark-text" style="position: absolute; top: 20%; left: 50%; transform: translate(-50%, -50%); margin: 0;">
+							Host
+						</p>
 					</a>
 				{% endif %}
-				<a href="{{ url_for('play_solo', quiz_id=quiz.quiz_id) }}" style="position: relative; display: inline-block;">
-					<p id="bookmark-text">Practice</p>
-					<image src="{{ url_for('static', filename='bookmark.svg') }}" id="bookmark"></image>
-				</a>
+					<a href="{{ url_for('play_solo', quiz_id=quiz.quiz_id) }}" style="position: relative; display: inline-block; width: 100%; ">
+						<img src="{{ url_for('static', filename='bookmark.svg') }}" style="width: 100%; display: block;" alt="">
+						<p id="bookmark-text" style="position: absolute; top: 20%; left: 50%; transform: translate(-50%, -50%); margin: 0;">
+							Practice
+						</p>
+					</a>
 			</div>
 		</div>
 
