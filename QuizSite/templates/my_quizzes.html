@@ -1,0 +1,15 @@
+{% set __my_quizzes__ = True %}
+{% extends "_base.html" %}
+{% import "_quizlist.html" as quizlist with context %}
+{% block content %}
+  <script src="{{ url_for('static', filename='search.js') }}" defer></script>
+  <div class="page-body" style="flex-direction: column; height:100%; justify-content:flex-start; overflow-y:scroll;">
+    <div id="quiz-list" style="margin-top: 5%; margin-bottom: 5%; display:flex; flex-direction:column; gap: 5em; align-items: center; justify-content: center; width:100%;">
+      {% if quizzes|length > 0 %}
+        {{ quizlist.quiz_list(quizzes) }}
+      {% else %}
+          <p>You haven't made any quizzes...</p>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}
