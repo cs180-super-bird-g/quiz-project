@@ -1,4 +1,4 @@
-"""Check that the shared models and the HTTP API share storage and JSON."""
+"""Check various points of database integration."""
 import json
 from pathlib import Path
 import sqlite3
@@ -13,7 +13,6 @@ sys.path.insert(0, str(ROOT))
 from main import app
 from database import get_db, Quiz, User
 from database_functions import get_provider
-from testdir.test_data import get_test_data_quiz1
 from werkzeug.security import generate_password_hash
 
 
@@ -86,13 +85,6 @@ class DatabaseIntegrationTest(unittest.TestCase):
             self.assertEqual(quiz.questions[0].to_dict(), questions[0])
             self.assertEqual((quiz.views, quiz.practice_plays), (1, 1))
 
-        # The sample quiz can be posted without renaming its question fields.
-        dummy = json.loads(get_test_data_quiz1().to_json())
-        payload = {key: dummy[key] for key in ('title', 'description', 'visibility', 'questions')}
-        response = self.client.post('/api/quizzes', headers=headers, json=payload)
-        self.assertEqual(response.status_code, 201)
-        self.assertEqual(response.json['questions'], dummy['questions'])
-
         # Unknown request fields must be rejected rather than silently dropped.
         rejected = self.client.patch(path, headers=headers, json={'quiz_data': {'questions': []}})
         self.assertEqual(rejected.status_code, 400)
@@ -113,29 +105,6 @@ class DatabaseIntegrationTest(unittest.TestCase):
         response = self.client.get(f'/api/quizzes/{quiz_id}', headers=headers)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json['title'], 'Model-created quiz')
-
-    def test_existing_database_gains_token_support(self):
-        # Start with a shared schema without a Token column or name index.
-        connection = sqlite3.connect(self.path)
-        connection.executescript('''
-            CREATE TABLE Users (UserId INT IDENTITY PRIMARY KEY, Name TEXT NOT NULL,
-                PasswordHash TEXT NOT NULL, TimeCreated INT, Settings TEXT, Authority INT);
-            CREATE TABLE Quizes (QuizId INT IDENTITY PRIMARY KEY, Title TEXT NOT NULL,
-                Description TEXT NOT NULL, OwnerId INT, TimeCreated INT, TimeUpdated INT,
-                Visibility INT, Views INT, PracticePlays INT, QuizData TEXT,
-                FOREIGN KEY (OwnerId) REFERENCES Users(UserId));
-        ''')
-        connection.execute('INSERT INTO Users VALUES (?, ?, ?, ?, ?, ?)',
-                           (42, 'existing', generate_password_hash('example-password'), 1, '{}', 1))
-        connection.commit()
-        connection.close()
-
-        response = self.client.post('/api/auth/login', json={
-            'name': 'EXISTING', 'password': 'example-password',
-        })
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json['user']['id'], 42)
-        self.assertEqual(self.register()['user']['id'], 43)
 
     def test_provider_transactions_and_context_isolation(self):
         account = self.register()

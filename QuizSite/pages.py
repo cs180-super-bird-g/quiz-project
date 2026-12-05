@@ -41,10 +41,6 @@ def signup():
 @app.route("/login")
 def login():
     return render_base_template("login.html" )
-@app.route("/api-demo")
-def api_demo():
-    """Standalone account and quiz API reference page."""
-    return render_template("auth_demo.html")
 
 @app.route("/logout", methods=["GET", "POST"])
 @transaction
