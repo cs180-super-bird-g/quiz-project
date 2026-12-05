@@ -138,9 +138,9 @@ body. The deleted account can no longer log in.
   A failed login does not change the existing token.
 - Missing, malformed, or invalid tokens on protected routes return `401` with
   `{"error": "Invalid or missing token"}`. An empty stored token never authenticates.
-- This minimal version has no automatic expiry or refresh tokens. A token
-  stays valid until logout, the next successful login, a password change,
-  or account removal.
+- A token expires 24 hours after registration or login. Logout, a new login,
+  a password change, or account removal can invalidate it sooner. Sign in again
+  after expiry. Sessions issued before expiry was introduced also require login.
 - Use HTTPS outside local development. Do not put tokens in URLs or logs.
   Authentication responses use `Cache-Control: no-store`.
 

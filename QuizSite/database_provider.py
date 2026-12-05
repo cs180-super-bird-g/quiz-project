@@ -58,7 +58,8 @@ class DatabaseProvider:
     def get_user_by_name(self, name):
         raise NotImplementedError
 
-    def get_user_by_token(self, digest):
+    def get_user_by_token(self, digest, now):
+        """Return the user only if the token is active at the given Unix timestamp."""
         raise NotImplementedError
 
     def list_quizzes_by_owner(self, owner_id : int):
@@ -73,9 +74,11 @@ class DatabaseProvider:
         raise NotImplementedError
 
     def update_account(self, user_id, name, password_hash, token, email):
+        """Save account fields and clear session expiry if the token is cleared."""
         raise NotImplementedError
 
-    def set_user_token(self, user_id, token):
+    def set_user_token(self, user_id, token, expires_at):
+        """Store the token digest and its expiry together, or clear both on logout."""
         raise NotImplementedError
 
     def user_has_quizzes(self, user_id):

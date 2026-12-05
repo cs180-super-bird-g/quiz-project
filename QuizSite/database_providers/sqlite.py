@@ -42,12 +42,14 @@ class SqliteProvider(DatabaseProvider):
         for name in ('users.sql', 'quizes.sql'):
             self.connection.executescript((SCHEMA_DIRECTORY / name).read_text())
         with self.transaction():
-            # Add authentication fields when opening an existing database.
-            # TODO: Remove this
-            if columns and 'Token' not in columns:
+            # Read the columns under the write lock so concurrent opens migrate once.
+            columns = {row['name'] for row in self.connection.execute('PRAGMA table_info(Users)')}
+            if 'Token' not in columns:
                 self.connection.execute("ALTER TABLE Users ADD COLUMN Token TEXT NOT NULL DEFAULT ''")
-            if columns and 'Email' not in columns:
+            if 'Email' not in columns:
                 self.connection.execute("ALTER TABLE Users ADD COLUMN Email TEXT NOT NULL DEFAULT ''")
+            if 'TokenExpiresAt' not in columns:
+                self.connection.execute('ALTER TABLE Users ADD COLUMN TokenExpiresAt INTEGER NOT NULL DEFAULT 0')
             self.connection.execute(
                 "CREATE UNIQUE INDEX IF NOT EXISTS users_email ON Users(Email COLLATE NOCASE) WHERE Email != ''"
             )
@@ -102,9 +104,10 @@ class SqliteProvider(DatabaseProvider):
             "SELECT * FROM Users WHERE Email = ? COLLATE NOCASE AND Email != ''", (email,)
         ).fetchone())
 
-    def get_user_by_token(self, digest):
+    def get_user_by_token(self, digest, now):
         return self.user_row(self.connection.execute(
-            "SELECT * FROM Users WHERE Token = ? AND Token != ''", (digest,)
+            "SELECT * FROM Users WHERE Token = ? AND Token != '' AND TokenExpiresAt > ?",
+            (digest, now),
         ).fetchone())
 
     def get_quiz_data(self, quiz_id):
@@ -193,15 +196,22 @@ class SqliteProvider(DatabaseProvider):
         try:
             with self.transaction():
                 self.connection.execute(
-                    'UPDATE Users SET Name = ?, PasswordHash = ?, Token = ?, Email = ? WHERE UserId = ?',
-                    (name, password_hash, token, email, user_id),
+                    """UPDATE Users SET Name = :name, PasswordHash = :password_hash,
+                       Token = :token, Email = :email,
+                       TokenExpiresAt = CASE WHEN :token = '' THEN 0 ELSE TokenExpiresAt END
+                       WHERE UserId = :user_id""",
+                    {'name': name, 'password_hash': password_hash, 'token': token,
+                     'email': email, 'user_id': user_id},
                 )
         except sqlite3.IntegrityError as error:
             raise_user_conflict(error)
 
-    def set_user_token(self, user_id, token):
+    def set_user_token(self, user_id, token, expires_at):
         with self.transaction():
-            self.connection.execute('UPDATE Users SET Token = ? WHERE UserId = ?', (token, user_id))
+            self.connection.execute(
+                'UPDATE Users SET Token = ?, TokenExpiresAt = ? WHERE UserId = ?',
+                (token, expires_at, user_id),
+            )
 
     def user_has_quizzes(self, user_id):
         return self.connection.execute(
