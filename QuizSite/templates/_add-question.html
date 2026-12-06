@@ -1,5 +1,5 @@
 {% extends "_base.html" %}
-{% block title %}placeholder{% endblock %}
+{% block title %}Edit Question{% endblock %}
 {% block content %}
 <div id="add-question" class="page-body">
 	<form id="questions-container" action="{{ url_for('add_question', quiz_id=quiz_id, question_id=question_id) if question_id is not none else url_for('add_question', quiz_id=quiz_id) }}" method="POST">
