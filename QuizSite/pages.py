@@ -257,8 +257,7 @@ def play_solo(quiz_id):
         quiz_title=quiz.title,
         questions=questions,
         user=get_session_user(),
-        quiz_id=quiz_id,
-        randomizeQuiz=True
+        quiz_id=quiz_id
     )
 
 @app.route("/play-group/<int:quiz_id>")
