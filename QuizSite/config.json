@@ -1,5 +1,5 @@
 {
-	"SITE_NAME" : "to be decided",
-	"SITE_DESCRIPTION" : "???",
+	"SITE_NAME" : "TOOT",
+	"SITE_DESCRIPTION" : "Tool of Open Testing",
 	"DATABASE_PROVIDER" : "sqlite"
 }
