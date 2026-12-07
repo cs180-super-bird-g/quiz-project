@@ -18,7 +18,6 @@ import password
 
 class UserModelTest(unittest.TestCase):
     def setUp(self):
-        # A provider double proves the HTTP layer needs no SQLite connection.
         self.provider = Mock(spec=DatabaseProvider)
         self.provider.transaction.side_effect = nullcontext
         self.record = {

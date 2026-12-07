@@ -1,4 +1,4 @@
-"""Initialize the shared SQLite database without deleting existing data."""
+"""Initializes the instance using a Sqlite database"""
 from argparse import ArgumentParser
 from pathlib import Path
 import sys
@@ -10,7 +10,7 @@ from database_providers.sqlite import SqliteProvider
 def main():
     parser = ArgumentParser()
     parser.add_argument('--database', default=str(Path(__file__).parent / 'QuizSite/db/db.sqlite'))
-    parser.add_argument('--sql', nargs='*', default=[], help='Optional trusted SQL seed files')
+    parser.add_argument('--sql', nargs='*', default=[], help='Optional SQL seed files')
     args = parser.parse_args()
     provider = SqliteProvider(args.database)
     try:

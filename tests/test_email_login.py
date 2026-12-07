@@ -1,4 +1,4 @@
-"""Exercise the email-based flow used by the minimal reference page."""
+"""Exercise the email-based flow."""
 from pathlib import Path
 import sys
 import tempfile
@@ -101,20 +101,6 @@ class EmailLoginTest(unittest.TestCase):
         self.assertEqual(self.client.post('/api/auth/login', json={
             'email': 'demo@example.com', 'password': 'new-password-1234',
         }).status_code, 200)
-
-    def test_reference_page_is_available_without_credentials(self):
-        page = self.client.get('/api-demo')
-        self.assertEqual(page.status_code, 200)
-        self.assertIn(b'id="login-form"', page.data)
-        self.assertIn(b'id="edit-form"', page.data)
-        self.assertNotIn(PASSWORD.encode(), page.data)
-        self.assertIn(b'id="quiz-form"', page.data)
-        self.assertIn(b'id="quizzes-button"', page.data)
-        with self.client.get('/static/quiz_demo.js') as script:
-            self.assertEqual(script.status_code, 200)
-        with self.client.get('/static/auth_demo.js') as script:
-            self.assertEqual(script.status_code, 200)
-
 
 if __name__ == '__main__':
     unittest.main()

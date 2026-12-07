@@ -1,11 +1,5 @@
-storage:
-  - SQLite; default file: QuizSite/db/db.sqlite (ignored by git)
-  - Flask DATABASE config overrides the path.
-  - Both model classes and API routes use database_functions.get_provider().
-  - One connection per Flask context; foreign keys enabled.
-  - Write transactions include authentication, validation, and all related writes.
-  - Table definitions: sql-def/users.sql and sql-def/quizes.sql.
-  - JSON fields are stored as TEXT; enum values are stored as integers.
+# Table definitions: sql-def/users.sql and sql-def/quizes.sql.
+# JSON fields are stored as TEXT; enum values are stored as integers.
 
 enum:
   - Authority: GUEST = 0, USER = 1, ADMIN = 2
@@ -15,17 +9,17 @@ tables:
   - Users
       - UserId       (integer primary key)
       - Name         (text, required, unique case-insensitively)
-      - Email        (text; default empty for existing users; non-empty emails unique case-insensitively)
+      - Email        (text)
       - PasswordHash (text, salted bcrypt; existing scrypt hashes supported)
-      - Token        (text, SHA-256 hash of bearer token; empty when logged out)
+      - Token        (text, SHA-256 hash of bearer token)
       - TokenExpiresAt (integer, Unix timestamp; 0 means no valid session)
       - TimeCreated  (integer Unix timestamp)
-      - Settings     (JSON object; default {})
-      - Authority    (integer; default USER)
+      - Settings     (JSON object; default {}; (unimplemented) )
+      - Authority    (integer; default USER; never GUEST for an actual user)
   - Quizes
       - QuizId        (integer primary key)
       - Title         (text, required)
-      - Description   (text; default empty)
+      - Description   (text)
       - OwnerId       (integer referencing Users.UserId)
       - TimeCreated   (integer Unix timestamp)
       - TimeUpdated   (integer Unix timestamp)
@@ -39,22 +33,7 @@ tables:
              "options": [{"text": "Answer", "is_correct": true}]},
             {"keyword": "response", "text": "Question?", "answers": ["^answer$"]}
           ]}
-        Each question may also have positive integer time and value fields.
   - tag_map
       - tag     (text)
       - quiz_id (integer referencing Quizes.QuizId)
       - Primary key: (tag, quiz_id)
-
-rules:
-  - Registration sets Authority to USER. A client cannot set it.
-  - One active token per user; only non-empty Token values must be unique.
-  - Login replaces Token and sets its expiry; logout and password changes clear both.
-  - Refuse account deletion while any owned quizzes remain.
-  - Quiz deletion also deletes its tag_map entries.
-  - Model metadata edits do not overwrite view/practice counters.
-  - HTTP quiz JSON uses quiz_id and top-level questions, not QuizData.
-
-compatibility:
-  - Existing databases gain missing Token, TokenExpiresAt, and Email columns on open.
-  - Existing tokens without an expiry require users to sign in again.
-  - Existing duplicate case-insensitive names must be resolved first.
