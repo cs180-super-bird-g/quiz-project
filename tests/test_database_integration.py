@@ -1,4 +1,5 @@
 """Check various points of database integration."""
+from contextlib import closing
 import json
 from pathlib import Path
 import sqlite3
@@ -11,6 +12,7 @@ sys.path.insert(0, str(ROOT / 'QuizSite'))
 sys.path.insert(0, str(ROOT))
 
 from main import app
+from api.auth import token_hash
 from database import get_db, Quiz, User
 from database_functions import get_provider
 from werkzeug.security import generate_password_hash

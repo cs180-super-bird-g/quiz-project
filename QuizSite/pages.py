@@ -248,6 +248,8 @@ def play_solo(quiz_id):
     for question in quiz.questions:
         questions.append(question.to_dict())
 
+    quiz.add_practice_play()
+
     return render_template(
         "_play_solo.html",
         quiz_title=quiz.title,

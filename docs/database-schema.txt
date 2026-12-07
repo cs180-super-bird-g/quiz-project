@@ -12,6 +12,7 @@ tables:
       - Email        (text)
       - PasswordHash (text, salted bcrypt; existing scrypt hashes supported)
       - Token        (text, SHA-256 hash of bearer token)
+      - TokenExpiresAt (integer, Unix timestamp; 0 means no valid session)
       - TimeCreated  (integer Unix timestamp)
       - Settings     (JSON object; default {}; (unimplemented) )
       - Authority    (integer; default USER; never GUEST for an actual user)
