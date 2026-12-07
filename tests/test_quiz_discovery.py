@@ -3,6 +3,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'QuizSite'))
 from main import app
@@ -88,3 +89,36 @@ class DiscoveryTest(unittest.TestCase):
         self.assertEqual(response.status_code, 204)
         self.assertIsNone(self.client.get_cookie('auth'))
         self.assertEqual(self.client.get('/api/auth/me', headers=self.headers).status_code, 401)
+
+    def test_session_expires_for_bearer_and_browser(self):
+        registered_at = 1_800_000_000
+        with patch('data_user.time', return_value=registered_at) as clock:
+            token = self.register('expiring_owner')
+            headers = {'Authorization': 'Bearer ' + token}
+            self.client.set_cookie('auth', token)
+            quiz_id = self.quiz(token, 0)
+            page = f'/view_quiz/{quiz_id}'
+
+            # Profile edits keep the original expiry.
+            clock.return_value = registered_at + 24 * 60 * 60 - 1
+            edit = self.client.patch('/api/auth/me', headers=headers, json={
+                'current_password': 'example-password', 'name': 'edited_owner',
+            })
+            self.assertEqual(edit.status_code, 200)
+            self.assertEqual(self.client.get(page).status_code, 200)
+
+            clock.return_value += 1
+            self.assertEqual(self.client.get('/api/auth/me', headers=headers).status_code, 401)
+            self.assertEqual(self.client.get(page).status_code, 404)
+
+            login = self.client.post('/api/auth/login', json={
+                'name': 'edited_owner', 'password': 'example-password',
+            })
+            self.assertEqual(login.status_code, 200)
+            fresh_token = login.json['token']
+            self.client.set_cookie('auth', fresh_token)
+            self.assertEqual(self.client.get(page).status_code, 200)
+            self.assertEqual(self.client.get('/api/auth/me', headers={
+                'Authorization': 'Bearer ' + fresh_token,
+            }).status_code, 200)
+            self.assertEqual(self.client.get('/api/auth/me', headers=headers).status_code, 401)

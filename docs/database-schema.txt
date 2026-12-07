@@ -18,6 +18,7 @@ tables:
       - Email        (text; default empty for existing users; non-empty emails unique case-insensitively)
       - PasswordHash (text, salted bcrypt; existing scrypt hashes supported)
       - Token        (text, SHA-256 hash of bearer token; empty when logged out)
+      - TokenExpiresAt (integer, Unix timestamp; 0 means no valid session)
       - TimeCreated  (integer Unix timestamp)
       - Settings     (JSON object; default {})
       - Authority    (integer; default USER)
@@ -47,12 +48,13 @@ tables:
 rules:
   - Registration sets Authority to USER. A client cannot set it.
   - One active token per user; only non-empty Token values must be unique.
-  - Login replaces Token; logout and password changes clear it.
+  - Login replaces Token and sets its expiry; logout and password changes clear both.
   - Refuse account deletion while any owned quizzes remain.
   - Quiz deletion also deletes its tag_map entries.
   - Model metadata edits do not overwrite view/practice counters.
   - HTTP quiz JSON uses quiz_id and top-level questions, not QuizData.
 
 compatibility:
-  - Existing databases gain missing Token/Email columns plus username/token/email indexes on open.
+  - Existing databases gain missing Token, TokenExpiresAt, and Email columns on open.
+  - Existing tokens without an expiry require users to sign in again.
   - Existing duplicate case-insensitive names must be resolved first.

@@ -1,9 +1,11 @@
 import json
 import re
-import time
+from time import time
 import password as password_service
 from data_common import *
 import database_functions as db
+
+SESSION_LIFETIME_SECONDS = 24 * 60 * 60
 
 
 class User():
@@ -73,7 +75,7 @@ class User():
     @staticmethod
     def from_token(token_digest : str, provider=None) -> 'User | None':
         provider = provider or db.provider
-        data = provider.get_user_by_token(token_digest)
+        data = provider.get_user_by_token(token_digest, int(time()))
         return User.from_data(data) if data is not None else None
 
     @staticmethod
@@ -89,7 +91,7 @@ class User():
             'Name': name.strip(),
             'Email': email,
             'PasswordHash': password_service.hashPass(password),
-            'TimeCreated': int(time.time()),
+            'TimeCreated': int(time()),
             'Settings': '{}',
             'Authority': int(AuthorityEnum.USER),
         })
@@ -108,7 +110,8 @@ class User():
         )
 
     def set_token_digest(self, token_digest : str):
-        db.provider.set_user_token(self.user_id, token_digest)
+        expires_at = int(time()) + SESSION_LIFETIME_SECONDS if token_digest else 0
+        db.provider.set_user_token(self.user_id, token_digest, expires_at)
         self._token_digest = token_digest
 
     def update_account(self, name : str, email : str, password=None):

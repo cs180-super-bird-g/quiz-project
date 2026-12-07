@@ -1,4 +1,5 @@
 """Check that the shared models and the HTTP API share storage and JSON."""
+from contextlib import closing
 import json
 from pathlib import Path
 import sqlite3
@@ -11,6 +12,7 @@ sys.path.insert(0, str(ROOT / 'QuizSite'))
 sys.path.insert(0, str(ROOT))
 
 from main import app
+from api.auth import token_hash
 from database import get_db, Quiz, User
 from database_functions import get_provider
 from testdir.test_data import get_test_data_quiz1
@@ -136,6 +138,29 @@ class DatabaseIntegrationTest(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json['user']['id'], 42)
         self.assertEqual(self.register()['user']['id'], 43)
+
+    def test_old_sessions_require_login_after_upgrade(self):
+        with closing(sqlite3.connect(self.path)) as connection, connection:
+            connection.execute("""CREATE TABLE Users (
+                UserId INTEGER PRIMARY KEY, Name TEXT NOT NULL, Email TEXT NOT NULL DEFAULT '',
+                PasswordHash TEXT NOT NULL, Token TEXT NOT NULL DEFAULT '',
+                TimeCreated INTEGER NOT NULL, Settings TEXT NOT NULL, Authority INTEGER NOT NULL
+            )""")
+            connection.execute(
+                "INSERT INTO Users VALUES (42, 'existing', '', ?, ?, 1, '{}', 1)",
+                (generate_password_hash('example-password'), token_hash('old-session')),
+            )
+
+        old_session = {'Authorization': 'Bearer old-session'}
+        self.assertEqual(self.client.get('/api/auth/me', headers=old_session).status_code, 401)
+        login = self.client.post('/api/auth/login', json={
+            'name': 'existing', 'password': 'example-password',
+        })
+        self.assertEqual(login.status_code, 200)
+        self.assertEqual(login.json['user']['id'], 42)
+        self.assertEqual(self.client.get('/api/auth/me', headers={
+            'Authorization': 'Bearer ' + login.json['token'],
+        }).status_code, 200)
 
     def test_provider_transactions_and_context_isolation(self):
         account = self.register()

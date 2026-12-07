@@ -47,7 +47,7 @@ The client stores its bearer token in this tab's `sessionStorage`. Requests use
 `credentials: "same-origin"` so logout can clear the main page's auth cookie;
 API authentication still requires the bearer header. The server stores a
 SHA-256 token hash, never the raw token. A successful new login replaces the old
-token. There is no automatic token expiry or refresh-token endpoint.
+token. Sessions expire after 24 hours, and signing in renews access.
 
 A password change invalidates the token, returns to Login, and requires the new
 password. Name/email-only edits keep the token active. A wrong current password

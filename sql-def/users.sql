@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS Users (
     Email TEXT NOT NULL DEFAULT '',
     PasswordHash TEXT NOT NULL,
     Token TEXT NOT NULL DEFAULT '',
+    TokenExpiresAt INTEGER NOT NULL DEFAULT 0,
     TimeCreated INTEGER NOT NULL,
     Settings TEXT NOT NULL DEFAULT '{}',
     Authority INTEGER NOT NULL DEFAULT 1 CHECK (Authority IN (0, 1, 2))

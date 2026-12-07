@@ -72,8 +72,8 @@ Username callers can instead send `name`; do not send both identifiers.
 Show the error and let the user retry; a failed login does not revoke an existing token.
 
 Only one token is active per account. A successful login invalidates the previous
-token, including one used on another device. There is no refresh-token endpoint
-or automatic expiry.
+token, including one used on another device. The new token expires after 24 hours.
+Sign in again when it expires.
 
 ## 3. Check the session when opening the app
 

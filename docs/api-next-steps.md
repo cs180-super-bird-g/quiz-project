@@ -1,25 +1,20 @@
 # Next API steps
 
-## Implemented in this change
+## Implemented
 
 - Owner listing through GET /api/quizzes/mine, with identity from the bearer token.
 - Public title/description search through GET /api/quizzes?q=...
 - Search and My quizzes controls in the API demo.
 - Both browser logout and API logout revoke stored authentication; browser logout
   requires a POST confirmation token. API authentication remains bearer-only.
+- Browser and API sessions expire after 24 hours.
 
 ## Authentication follow-up
 
-These features are planned, not implemented by this PR:
-
-1. Token expiry: add an expiry timestamp through the provider interface, set it
-   at login, and reject expired tokens in both bearer and cookie lookups. Choose
-   a session duration and migrate existing sessions to require login again.
-   Test the expiry boundary using a controlled clock.
-2. Login throttling: limit failed attempts by account and trusted client address,
+1. Login throttling: limit failed attempts by account and trusted client address,
    with a bounded time window and 429 responses. Use shared storage if running
    multiple workers; test independent accounts and recovery after the window.
-3. Password reset: select an email sender and verification policy first. Return
+2. Password reset: select an email sender and verification policy first. Return
    the same request response for known/unknown emails. Store only reset-token
    hashes with expiry, allow one use, and revoke active sessions after reset.
    Never return reset tokens through the public API. Test replay and expiry.
